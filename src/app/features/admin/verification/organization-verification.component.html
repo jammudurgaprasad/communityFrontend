@@ -1,0 +1,126 @@
+<section class="verification-page">
+  <div class="page-intro">
+    <div>
+      <p class="eyebrow">REVIEW QUEUE</p>
+      <h2>Organization Verification</h2>
+      <p>Review submitted information before organizations appear as verified on Gatherly.</p>
+    </div>
+    <span class="result-count">{{ applications.length }} pending</span>
+  </div>
+
+  <p class="status-message" *ngIf="statusMessage">{{ statusMessage }}</p>
+  <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+  <p class="loading-message" *ngIf="isLoading">Loading pending applications€¦</p>
+
+  <div class="verification-layout">
+    <section class="application-list">
+      <button
+        type="button"
+        *ngFor="let application of applications"
+        [class.selected]="selected?.id === application.id"
+        (click)="select(application)"
+      >
+        <span class="org-avatar">{{ application.organization_name.charAt(0) || '?' }}</span>
+        <span>
+          <strong>{{ application.organization_name }}</strong>
+          <small>{{ application.registration_number }}</small>
+          <em *ngIf="isUserApplication(application)" class="source-badge">User Organization</em>
+        </span>
+        <b>{{ application.verification_status | titlecase }}</b>
+      </button>
+      <div class="empty-state" *ngIf="!applications.length">
+        <h3>Queue clear</h3>
+        <p>There are no pending applications.</p>
+      </div>
+    </section>
+
+    <section class="detail-card" *ngIf="selected; else selectPrompt">
+      <div class="detail-heading">
+        <div>
+          <p class="eyebrow">APPLICATION</p>
+          <h3>{{ selected.organization_name }}</h3>
+          <span>{{ selected.registration_number }}</span>
+          <em *ngIf="isUserApplication(selected)" class="source-badge">User Organization</em>
+        </div>
+        <span class="status-pill">{{ selected.verification_status | titlecase }}</span>
+      </div>
+      <div class="organization-profile">
+        <img
+          [src]="selected.profile_pic || '/assets/images/logo/gatherly-mark.svg'"
+          [alt]="selected.organization_name"
+        />
+        <div>
+          <strong>{{ selected.organization_type }}</strong>
+          <span>Submitted {{ selected.created_at | localizedDate: 'MMM d, y' }}</span>
+        </div>
+      </div>
+      <dl class="facts">
+        <div *ngIf="isUserApplication(selected)">
+          <dt>Submitted by</dt>
+          <dd>{{ selected.applicant_name || 'Not provided' }}</dd>
+        </div>
+        <div>
+          <dt>Start date</dt>
+          <dd>{{ selected.start_date | localizedDate: 'MMM d, y' }}</dd>
+        </div>
+        <div>
+          <dt>Email</dt>
+          <dd>{{ selected.email_id }}</dd>
+        </div>
+        <div>
+          <dt>Phone</dt>
+          <dd>{{ selected.phone_no }}</dd>
+        </div>
+        <div>
+          <dt>Address</dt>
+          <dd>{{ selected.organization_address }}</dd>
+        </div>
+        <div>
+          <dt>Website</dt>
+          <dd>{{ selected.website_url || 'Not provided' }}</dd>
+        </div>
+      </dl>
+      <div class="documents">
+        <h4>Supporting Documents</h4>
+        <a
+          *ngFor="let document of selected.supporting_documents"
+          [href]="documentUrl(document)"
+          target="_blank"
+          rel="noopener"
+        >
+          {{ document }} <app-icon name="arrow-right"></app-icon>
+        </a>
+      </div>
+      <label class="rejection-reason">
+        <span>Rejection reason (optional)</span>
+        <textarea
+          [(ngModel)]="rejectionReason"
+          rows="2"
+          placeholder="Add a reason for the organization..."
+        ></textarea>
+      </label>
+      <div class="actions" *ngIf="selected.verification_status === 'PENDING'">
+        <button type="button" class="reject" (click)="ask('reject')">Reject</button>
+        <button type="button" (click)="ask('approve')">Approve Organization</button>
+      </div>
+    </section>
+
+    <ng-template #selectPrompt>
+      <section class="detail-card select-prompt">
+        <span><app-icon name="building"></app-icon></span>
+        <h3>Select an application</h3>
+        <p>Choose a pending organization to review its submitted information.</p>
+      </section>
+    </ng-template>
+  </div>
+</section>
+
+<app-confirmation-dialog
+  [open]="dialogOpen"
+  [title]="dialogAction === 'approve' ? 'Approve this organization?' : 'Reject this organization?'"
+  [message]="dialogAction === 'approve' ? approvalMessage : rejectionMessage"
+  [confirmLabel]="dialogAction === 'approve' ? 'Approve' : 'Reject'"
+  (confirmed)="confirm()"
+  (cancelled)="dialogOpen = false"
+/>
+

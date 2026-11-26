@@ -1,0 +1,30 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #F3F7FA;
+}
+
+.dashboard-shell {
+  min-height: 100vh;
+}
+
+.dashboard-frame {
+  min-height: 100vh;
+  margin-left: 254px;
+}
+
+.dashboard-main {
+  min-height: calc(100vh - 76px);
+  padding: 30px 32px 48px;
+}
+
+@media(max-width:760px) {
+  .dashboard-frame {
+    margin-left: 0;
+  }
+
+  .dashboard-main {
+    min-height: calc(100vh - 68px);
+    padding: 22px 17px 38px;
+  }
+}

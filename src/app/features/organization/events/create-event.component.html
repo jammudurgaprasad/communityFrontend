@@ -1,0 +1,96 @@
+<section class="create-event-page">
+  <div class="page-intro">
+    <p class="eyebrow">EVENTS</p>
+    <h2>Create Event</h2>
+    <p>Create a new opportunity for citizens to participate in your community work.</p>
+  </div>
+
+  <p class="message" *ngIf="message" role="status">{{ message }}</p>
+  <p class="error-message" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+
+  <form class="event-form" [formGroup]="eventForm" (ngSubmit)="submit()" novalidate>
+    <div class="form-main">
+      <h3>Event information</h3>
+      <div class="form-grid">
+        <label class="full">
+          <span>Event Title</span>
+          <input formControlName="title" placeholder="Enter an event title" />
+          <small *ngIf="eventForm.controls.title.touched && eventForm.controls.title.invalid">Event title is required.</small>
+        </label>
+        <label class="full">
+          <span>Description</span>
+          <textarea rows="4" formControlName="description" placeholder="Describe the event"></textarea>
+          <small *ngIf="eventForm.controls.description.touched && eventForm.controls.description.invalid">A description is required.</small>
+        </label>
+        <label>
+          <span>Category</span>
+          <select formControlName="category">
+            <option value="">Select category</option>
+            <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+          </select>
+        </label>
+        <label>
+          <span>Event Date</span>
+          <input type="date" formControlName="date" [min]="today" [max]="maxEventDate" />
+          <small *ngIf="eventForm.controls.date.touched && eventForm.controls.date.invalid">Event date is required.</small>
+        </label>
+        <label>
+          <span>Registration Deadline</span>
+          <input type="date" formControlName="registration_deadline" [max]="eventForm.controls.date.value || maxEventDate" />
+        </label>
+        <label>
+          <span>Start Time</span>
+          <input type="time" formControlName="start_time" />
+        </label>
+        <label>
+          <span>End Time</span>
+          <input type="time" formControlName="end_time" />
+        </label>
+        <label class="full">
+          <span>Venue and Location</span>
+          <input formControlName="location" placeholder="Enter the event venue and address" />
+        </label>
+        <label>
+          <span>Pincode</span>
+          <input formControlName="pincode" placeholder="6-digit pincode" maxlength="6" />
+          <small *ngIf="eventForm.controls.pincode.touched && eventForm.controls.pincode.invalid">A valid 6-digit pincode is required.</small>
+        </label>
+        <label>
+          <span>Available Participant Slots</span>
+          <input type="number" min="1" formControlName="available_slots" />
+          <small *ngIf="eventForm.controls.available_slots.touched && eventForm.controls.available_slots.invalid">Available slots must be at least 1.</small>
+        </label>
+        <label class="full checkbox-field">
+          <input type="checkbox" formControlName="volunteers_allowed" />
+          <span>Allow volunteers for this event</span>
+          <small>Citizens will see the volunteer option when volunteer slots are available.</small>
+        </label>
+        <label>
+          <span>Volunteer Slots</span>
+          <input type="number" min="0" formControlName="volunteer_slots" />
+        </label>
+        <label class="full">
+          <span>Registration Information</span>
+          <textarea
+            rows="2"
+            formControlName="registration_information"
+            placeholder="Optional registration instructions"
+          ></textarea>
+        </label>
+      </div>
+    </div>
+    <aside class="cover-card">
+      <h3>Cover Image</h3>
+      <img [src]="coverPreview" alt="Event cover preview" />
+      <label class="upload-button">
+        Choose image
+        <input type="file" accept="image/*" (change)="onCoverSelected($event)" />
+      </label>
+      <p>Cover images are stored securely in the Gatherly database.</p>
+    </aside>
+    <div class="form-actions">
+      <a [routerLink]="returnPath">Cancel</a>
+      <button type="submit" [disabled]="isSubmitting">{{ isSubmitting ? 'Publishing...' : 'Publish Event' }}</button>
+    </div>
+  </form>
+</section>

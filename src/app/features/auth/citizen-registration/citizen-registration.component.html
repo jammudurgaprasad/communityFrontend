@@ -1,0 +1,307 @@
+<div class="auth-page">
+  <main class="register-page">
+    <section class="register-panel" aria-labelledby="register-heading">
+      <div class="register-content">
+        <div class="auth-brand-row">
+          <a class="brand" routerLink="/login" aria-label="Gatherly home">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 44 44">
+                <path d="M22 3.5a18.5 18.5 0 1 0 18.5 18.5H22V14.2h9.2A9.8 9.8 0 1 1 22 12.2V3.5Z"/>
+                <circle cx="22" cy="22" r="4.6"/>
+              </svg>
+            </span>
+            <span>Gatherly</span>
+          </a>
+          <app-language-switcher></app-language-switcher>
+        </div>
+
+        <header class="register-header">
+          <p class="eyebrow">JOIN GATHERLY</p>
+          <h1 id="register-heading">Create Your Account</h1>
+          <p>Join your community, discover opportunities, and make a difference together.</p>
+        </header>
+
+        <form [formGroup]="registrationForm" (ngSubmit)="submit()" novalidate>
+          <div class="name-grid">
+            <div class="field">
+              <label for="first_name">First Name</label>
+              <div class="input-wrap" [class.invalid]="f['first_name'].invalid && f['first_name'].touched">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0H5Z"/>
+                </svg>
+                <input
+                  id="first_name"
+                  type="text"
+                  formControlName="first_name"
+                  autocomplete="given-name"
+                  placeholder="First name"
+                />
+              </div>
+              <p class="error" *ngIf="f['first_name'].touched && f['first_name'].hasError('required')">
+                First name is required.
+              </p>
+              <p class="error" *ngIf="f['first_name'].touched && f['first_name'].hasError('minlength')">
+                Enter at least 2 characters.
+              </p>
+            </div>
+
+            <div class="field">
+              <label for="last_name">Last Name</label>
+              <div class="input-wrap" [class.invalid]="f['last_name'].invalid && f['last_name'].touched">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0H5Z"/>
+                </svg>
+                <input
+                  id="last_name"
+                  type="text"
+                  formControlName="last_name"
+                  autocomplete="family-name"
+                  placeholder="Last name"
+                />
+              </div>
+              <p class="error" *ngIf="f['last_name'].touched && f['last_name'].hasError('required')">
+                Last name is required.
+              </p>
+              <p class="error" *ngIf="f['last_name'].touched && f['last_name'].hasError('minlength')">
+                Enter at least 2 characters.
+              </p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="email_id">Email Address</label>
+            <div class="input-wrap" [class.invalid]="f['email_id'].invalid && f['email_id'].touched">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 5.5h18v13H3v-13Zm2 2 7 5 7-5v-1H5v1Z"/>
+              </svg>
+              <input
+                id="email_id"
+                type="email"
+                formControlName="email_id"
+                autocomplete="email"
+                placeholder="you@example.com"
+              />
+            </div>
+            <p class="error" *ngIf="f['email_id'].touched && f['email_id'].hasError('required')">
+              Email address is required.
+            </p>
+            <p class="error" *ngIf="f['email_id'].touched && f['email_id'].hasError('email')">
+              Enter a valid email address.
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="phone_number">Phone Number</label>
+            <div class="input-wrap" [class.invalid]="f['phone_number'].invalid && f['phone_number'].touched">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6.6 2h3l1.5 5-2 1.5a15 15 0 0 0 6.4 6.4l1.5-2 5 1.5v3A4.6 4.6 0 0 1 17.4 22C9 21.5 2.5 15 2 6.6A4.6 4.6 0 0 1 6.6 2Z"/>
+              </svg>
+              <input
+                id="phone_number"
+                type="tel"
+                formControlName="phone_number"
+                autocomplete="tel"
+                placeholder="+91 98765 43210"
+              />
+            </div>
+            <p class="error" *ngIf="f['phone_number'].touched && f['phone_number'].hasError('required')">
+              Phone number is required.
+            </p>
+            <p class="error" *ngIf="f['phone_number'].touched && f['phone_number'].hasError('phoneInvalid')">
+              Enter a valid 10-digit phone number.
+            </p>
+            <p class="error" *ngIf="f['phone_number'].touched && f['phone_number'].hasError('phoneStart')">
+              Phone number must start with 7, 8, or 9.
+            </p>
+            <p class="error" *ngIf="f['phone_number'].touched && f['phone_number'].hasError('phoneUnique')">
+              All digits in the phone number must be unique.
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="input-wrap" [class.invalid]="f['password'].invalid && f['password'].touched">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M17 8V6a5 5 0 0 0-10 0v2H5v12h14V8h-2Zm-8 0V6a3 3 0 0 1 6 0v2H9Zm3 8.2a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/>
+              </svg>
+              <input
+                id="password"
+                [type]="isPasswordVisible ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="new-password"
+                placeholder="Create a strong password"
+              />
+              <button
+                class="password-toggle"
+                type="button"
+                (click)="togglePasswordVisibility()"
+                [attr.aria-label]="isPasswordVisible ? 'Hide password' : 'Show password'"
+              >
+                <svg *ngIf="!isPasswordVisible" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 5c-5.5 0-9.5 7-9.5 7s4 7 9.5 7 9.5-7 9.5-7S17.5 5 12 5Zm0 11.5A4.5 4.5 0 1 1 12 7a4.5 4.5 0 0 1 0 9.5Zm0-2a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/>
+                </svg>
+                <svg *ngIf="isPasswordVisible" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m3.3 2 18.7 18.7-1.3 1.3-3.1-3.1A10.6 10.6 0 0 1 12 20.5C6.5 20.5 2.5 13.5 2.5 12c0-.5.5-1.6 1.3-2.8L2 3.3 3.3 2ZM12 7.5a4.5 4.5 0 0 1 4.4 5.5l-1.8-1.8A2.5 2.5 0 0 0 12 9.5c-.5 0-1 .1-1.4.4l-2-2A7 7 0 0 1 12 7.5Z"/>
+                </svg>
+              </button>
+            </div>
+            <p class="error" *ngIf="f['password'].touched && f['password'].hasError('required')">
+              Password is required.
+            </p>
+            <p class="error" *ngIf="f['password'].touched && f['password'].hasError('minlength')">
+              Password must be at least 8 characters.
+            </p>
+            <p
+              class="error"
+              *ngIf="f['password'].touched && f['password'].hasError('pattern') && !f['password'].hasError('minlength')"
+            >
+              Use uppercase, lowercase, a number, and a special character.
+            </p>
+          </div>
+
+          <div class="field">
+            <label for="address">Address</label>
+            <div class="address-wrap" [class.invalid]="f['address'].invalid && f['address'].touched">
+              <textarea
+                id="address"
+                formControlName="address"
+                rows="2"
+                placeholder="Enter your residential address"
+              >
+              </textarea>
+            </div>
+            <p class="error" *ngIf="f['address'].touched && f['address'].hasError('required')">
+              Address is required.
+            </p>
+            <p class="error" *ngIf="f['address'].touched && f['address'].hasError('minlength')">
+              Enter a complete address.
+            </p>
+          </div>
+
+          <div class="location-grid">
+            <div class="field">
+              <label for="city">City</label>
+              <div class="input-wrap" [class.invalid]="f['city'].invalid && f['city'].touched">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 21V7l9-4 9 4v14h-7v-6h-4v6H3Zm2-2h2v-2H5v2Zm0-4h2v-2H5v2Zm0-4h2V9H5v2Zm4 8h2v-2H9v2Zm0-4h2v-2H9v2Zm0-4h2V9H9v2Zm8 8h2v-2h-2v2Zm0-4h2v-2h-2v2Zm0-4h2V9h-2v2Z"/>
+                </svg>
+                <input id="city" type="text" formControlName="city" placeholder="Enter your city" />
+              </div>
+              <p class="error" *ngIf="f['city'].touched && f['city'].hasError('required')">
+                City is required.
+              </p>
+            </div>
+
+            <div class="field">
+              <label for="state">State</label>
+              <div class="input-wrap" [class.invalid]="f['state'].invalid && f['state'].touched">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z"/>
+                </svg>
+                <select id="state" formControlName="state">
+                  <option value="">Select state</option>
+                  <option *ngFor="let state of states" [value]="state">{{ state }}</option>
+                </select>
+              </div>
+              <p class="error" *ngIf="f['state'].touched && f['state'].hasError('required')">
+                State is required.
+              </p>
+            </div>
+
+            <div class="field">
+              <label for="pincode">Pincode</label>
+              <div class="input-wrap" [class.invalid]="f['pincode'].invalid && f['pincode'].touched">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 4-8 5-8-5V6l8 5 8-5v2Z"/>
+                </svg>
+                <input
+                  id="pincode"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="6"
+                  formControlName="pincode"
+                  placeholder="560001"
+                />
+              </div>
+              <p class="error" *ngIf="f['pincode'].touched && f['pincode'].hasError('required')">
+                Pincode is required.
+              </p>
+              <p class="error" *ngIf="f['pincode'].touched && f['pincode'].hasError('pattern')">
+                Enter a valid 6-digit pincode.
+              </p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Profile Picture</label>
+            <label
+              class="profile-upload"
+              [class.invalid]="f['profile_pic'].invalid && f['profile_pic'].touched"
+            >
+              <input
+                type="file"
+                accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                (change)="onProfileSelected($event)"
+              />
+              <span class="profile-preview" [class.placeholder]="!profilePreview">
+                <img *ngIf="profilePreview" [src]="profilePreview" alt="Profile preview"/>
+                <svg *ngIf="!profilePreview" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0H5Z"/>
+                </svg>
+              </span>
+              <span class="profile-details">
+                <strong>{{ profileFileName || 'Upload profile picture' }}</strong>
+                <small>JPG, JPEG or PNG • Max 5 MB</small>
+              </span>
+              <button
+                *ngIf="profilePreview"
+                type="button"
+                class="remove-profile"
+                (click)="removeProfile($event)"
+              >
+                Remove
+              </button>
+              <svg class="upload-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M19.35 10.04A7.49 7.49 0 0 0 5.7 7.2 5.5 5.5 0 0 0 6 18h13a4.5 4.5 0 0 0 .35-7.96ZM13 13v4h-2v-4H8l4-4 4 4h-3Z"/>
+              </svg>
+            </label>
+            <p class="error" *ngIf="f['profile_pic'].touched && f['profile_pic'].hasError('required')">
+              Profile picture is required.
+            </p>
+          </div>
+
+          <div
+            class="status"
+            *ngIf="statusMessage"
+            [class.success]="statusType === 'success'"
+            [class.error-status]="statusType === 'error'"
+            role="status"
+          >
+            {{ statusMessage }}
+          </div>
+          <button class="create-button" type="submit" [disabled]="isLoading">
+            <span *ngIf="!isLoading">Create Account</span>
+            <span class="loading" *ngIf="isLoading">
+              <span class="spinner"></span>
+              Creating account...
+            </span>
+          </button>
+        </form>
+
+        <div class="divider">
+          <span>OR</span>
+        </div>
+        <p class="login-link">
+          Already have an account?
+          <a routerLink="/login">Login</a>
+        </p>
+      </div>
+    </section>
+
+    <aside class="visual-panel" aria-hidden="true">
+      <div class="visual-illustration">
+        <img src="/assets/images/Illustrations/Registration.webp" alt=""/>
+      </div>
+    </aside>
+  </main>
+</div>

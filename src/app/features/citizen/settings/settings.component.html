@@ -1,0 +1,212 @@
+<section class="settings-page">
+  <div class="page-intro">
+    <p class="eyebrow">PREFERENCES</p>
+    <h2>Settings</h2>
+    <p>Manage your account, notifications and privacy preferences.</p>
+  </div>
+  <p class="status" *ngIf="statusMessage" role="status" aria-live="polite">{{ statusMessage }}</p>
+  <div class="settings-grid">
+    <section class="settings-card organizer-card" *ngIf="!isAdmin && !isOrganization && !isUserOrganizer">
+      <div class="card-title">
+        <span class="setting-icon">
+          <app-icon name="star"></app-icon>
+        </span>
+        <div>
+          <h3>Want to become an organizer?</h3>
+          <p>Apply to host and manage your own community events.</p>
+        </div>
+      </div>
+      <p *ngIf="!organizerApplicationStatus">
+        User Organizers help communities connect through accurate, meaningful events.
+      </p>
+      <p class="application-status" *ngIf="organizerApplicationStatus">
+        Application status:
+        <strong>{{ organizerApplicationStatus | titlecase }}</strong>
+      </p>
+      <button
+        *ngIf="!organizerApplicationStatus || organizerApplicationStatus === 'REJECTED'"
+        type="button"
+        class="text-button"
+        (click)="startOrganizerApplication()"
+      >
+        Apply to Become an Organizer
+      </button>
+    </section>
+    <section class="settings-card">
+      <div class="card-title">
+        <span class="setting-icon">
+          <app-icon name="user"></app-icon>
+        </span>
+        <div>
+          <h3>Account Information</h3>
+          <p>
+            Your account is connected as {{ isAdmin ? 'an Admin' : isOrganization ? 'an Organization' : isUserOrganizer ? 'a User Organizer' : 'a Citizen' }}.
+          </p>
+        </div>
+      </div>
+      <div class="account-row">
+        <span>Email address</span>
+        <strong>{{ accountEmail }}</strong>
+      </div>
+      <div class="account-row">
+        <span>Account role</span>
+        <strong>
+          {{ isAdmin ? 'Admin' : isOrganization ? 'Organization' : isUserOrganizer ? 'User Organizer' : 'Citizen' }}
+        </strong>
+      </div>
+    </section>
+    <section class="settings-card">
+      <div class="card-title">
+        <span class="setting-icon">
+          <app-icon name="bell"></app-icon>
+        </span>
+        <div>
+          <h3>Notification Preferences</h3>
+          <p>Choose how Gatherly keeps you informed.</p>
+        </div>
+      </div>
+      <label class="toggle-row">
+        <span>
+          <strong>Email notifications</strong>
+          <small>News and community updates</small>
+        </span>
+        <input type="checkbox" [(ngModel)]="emailNotifications" [ngModelOptions]="{standalone: true}" />
+      </label>
+      <label class="toggle-row">
+        <span>
+          <strong>Event reminders</strong>
+          <small>Upcoming registration reminders</small>
+        </span>
+        <input type="checkbox" [(ngModel)]="eventReminders" [ngModelOptions]="{standalone: true}" />
+      </label>
+      <button type="button" class="text-button" (click)="savePreferences()">Save preferences</button>
+    </section>
+    <section class="settings-card">
+      <div class="card-title">
+        <span class="setting-icon">
+          <app-icon name="key"></app-icon>
+        </span>
+        <div>
+          <h3>Change Password</h3>
+          <p>Use a strong password for your account.</p>
+        </div>
+      </div>
+      <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+        <label>
+          <span>Current password</span>
+          <input type="password" formControlName="current" autocomplete="current-password" />
+          <small class="field-error" *ngIf="passwordForm.controls.current.touched && passwordForm.controls.current.hasError('required')">Current password is required.</small>
+        </label>
+        <label>
+          <span>New password</span>
+          <input type="password" formControlName="next" autocomplete="new-password" />
+          <small class="field-error" *ngIf="passwordForm.controls.next.touched && passwordForm.controls.next.hasError('required')">New password is required.</small>
+          <small class="field-error" *ngIf="passwordForm.controls.next.touched && passwordForm.controls.next.hasError('minlength')">Password must be at least 8 characters.</small>
+        </label>
+        <label>
+          <span>Confirm new password</span>
+          <input type="password" formControlName="confirm" autocomplete="new-password" />
+          <small class="field-error" *ngIf="passwordForm.controls.confirm.touched && passwordForm.controls.confirm.hasError('required')">Please confirm your new password.</small>
+          <small class="field-error" *ngIf="passwordMismatch">New password and confirm password do not match.</small>
+        </label>
+        <button type="submit" class="text-button" [disabled]="isChangingPassword">
+          {{ isChangingPassword ? 'Updating...' : 'Update password' }}
+        </button>
+      </form>
+    </section>
+    <section class="settings-card">
+      <div class="card-title">
+        <span class="setting-icon">
+          <app-icon name="shield-check"></app-icon>
+        </span>
+        <div>
+          <h3>Privacy Preferences</h3>
+          <p>Control what other community members can see.</p>
+        </div>
+      </div>
+      <label class="toggle-row">
+        <span>
+          <strong>Profile visibility</strong>
+          <small>Allow organizations to view your public profile</small>
+        </span>
+        <input type="checkbox" [(ngModel)]="profileVisibility" [ngModelOptions]="{standalone: true}" />
+      </label>
+      <button type="button" class="text-button" (click)="savePreferences()">Save privacy settings</button>
+    </section>
+    <section class="settings-card danger-card">
+      <div class="card-title">
+        <span class="setting-icon">
+          <app-icon name="logout"></app-icon>
+        </span>
+        <div>
+          <h3>Logout</h3>
+          <p>End your current Gatherly session on this device.</p>
+        </div>
+      </div>
+      <button type="button" class="logout-button" (click)="logout()">Logout from Gatherly</button>
+    </section>
+  </div>
+</section>
+
+<app-confirmation-dialog
+  [open]="organizerConfirmOpen"
+  title="Apply to become an organizer?"
+  message="User Organizers can host and manage events, communicate with participants, and follow Gatherly event guidelines. Would you like to continue?"
+  confirmLabel="Proceed"
+  (confirmed)="proceedToOrganizerApplication()"
+  (cancelled)="organizerConfirmOpen = false"
+/>
+
+<div class="application-overlay" *ngIf="organizerApplicationOpen">
+  <section class="application-modal">
+    <button
+      type="button"
+      class="application-close"
+      aria-label="Close application"
+      (click)="organizerApplicationOpen = false"
+    >
+      <app-icon name="times"></app-icon>
+    </button>
+    <p class="eyebrow">ORGANIZER APPLICATION</p>
+    <h2>Become a User Organizer</h2>
+    <p class="application-intro">
+      Upload a supporting document for admin review. Once approved, your role becomes User Organizer and you can list events.
+    </p>
+    <p class="error-message" *ngIf="statusMessage" role="alert">{{ statusMessage }}</p>
+    <h3>Responsibilities</h3>
+    <ol>
+      <li *ngFor="let responsibility of organizerResponsibilities">{{ responsibility }}</li>
+    </ol>
+    <h3>Document submission</h3>
+    <p class="pending-note">
+      Upload a supporting document (max 5 MB) for admin verification.
+    </p>
+    <label class="file-picker">
+      Choose document
+      <input type="file" (change)="onOrganizerFilesSelected($event)" />
+    </label>
+    <ul class="file-list">
+      <li *ngFor="let file of organizerFiles; let index = index">
+        {{ file.name }}
+        <button type="button" (click)="removeOrganizerFile(index)">Remove</button>
+      </li>
+    </ul>
+    <label class="consent">
+      <input type="checkbox" [(ngModel)]="organizerConsent" [ngModelOptions]="{standalone: true}" />
+      <span>
+        I understand and agree that my submitted document will be shared with the Gatherly admin team for verification and review. I understand that approved changes may take up to 2 business days to reflect.
+      </span>
+    </label>
+    <div class="application-actions">
+      <button type="button" class="cancel-button" (click)="organizerApplicationOpen = false">Cancel</button>
+      <button
+        type="button"
+        class="text-button"
+        [disabled]="!organizerConsent || isSubmittingApplication"
+        (click)="submitOrganizerApplication()"
+      >
+        {{ isSubmittingApplication ? 'Submitting...' : 'Submit Application' }}
+      </button>
+    </div>
+  </section>
+</div>

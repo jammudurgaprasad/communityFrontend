@@ -1,0 +1,75 @@
+:host {
+  display: block;
+}
+
+.breadcrumb {
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.breadcrumb-list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px clamp(16px, 5vw, 72px);
+  overflow-x: auto;
+  list-style: none;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.breadcrumb-list::-webkit-scrollbar {
+  display: none;
+}
+
+.breadcrumb-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.breadcrumb-link,
+.breadcrumb-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.breadcrumb-link {
+  color: #64748b;
+  text-decoration: none;
+}
+
+.breadcrumb-link:hover {
+  color: #113d84;
+  text-decoration: underline;
+}
+
+.breadcrumb-current {
+  color: #113d84;
+}
+
+.breadcrumb-home-icon {
+  font-size: 13px;
+}
+
+.breadcrumb-separator {
+  color: #94a3b8;
+  font-size: 10px;
+  transform: rotate(-90deg);
+}
+
+@media (max-width: 520px) {
+  .breadcrumb-list {
+    padding: 9px 16px;
+  }
+
+  .breadcrumb-link,
+  .breadcrumb-current {
+    font-size: 11px;
+  }
+}

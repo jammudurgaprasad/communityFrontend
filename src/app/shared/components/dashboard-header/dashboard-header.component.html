@@ -1,0 +1,71 @@
+﻿<header class="dashboard-header">
+  <div class="header-leading">
+    <button type="button" class="menu-button" (click)="menuToggle.emit()" aria-label="Open dashboard menu">
+      <app-icon name="menu"></app-icon>
+    </button>
+    <div>
+      <h1>{{ title }}</h1>
+    </div>
+  </div>
+  <div class="header-actions">
+    <details class="language" #languageMenu>
+      <summary aria-label="Language">
+        <app-icon name="globe"></app-icon>
+        <span>{{ currentLanguageLabel }}</span>
+      </summary>
+      <div class="dropdown language-menu">
+        <button
+          type="button"
+          *ngFor="let option of languageOptions"
+          [class.active]="option.code === currentLanguageCode"
+          (click)="selectLanguage(option.code, languageMenu)"
+        >
+          {{ option.label }}
+        </button>
+      </div>
+    </details>
+    <div #notificationWrap class="notification-wrap">
+      <button type="button" class="icon-button" (click)="toggleNotifications()" aria-label="Notifications">
+        <app-icon name="bell"></app-icon>
+        <span class="notification-count" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+      </button>
+      <div class="notification-panel" *ngIf="notificationsOpen">
+        <div class="panel-head"><strong>Notifications</strong><span>{{ unreadCount }} unread</span></div>
+        <p *ngIf="!notifications.length">You have no notifications.</p>
+        <div class="notification-item" *ngFor="let notification of notifications" [class.unread]="!notification.read">
+          <div class="notification-copy">
+            <b>{{ notification.title }}</b>
+            <p>{{ notification.message | slice:0:90 }}{{ (notification.message.length || 0) > 90 ? '...' : '' }}</p>
+          </div>
+          <div class="notification-actions">
+            <button type="button" (click)="openNotification(notification)">Read More</button>
+            <button type="button" *ngIf="notification.link" (click)="openNotificationLink(notification, $event)">Open</button>
+            <button type="button" *ngIf="!notification.read" (click)="markRead(notification, $event)">Mark as Read</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<app-breadcrumb class="dashboard-breadcrumb"></app-breadcrumb>
+
+<div class="notification-modal-backdrop" *ngIf="selectedNotification" (click)="closePopup()">
+  <div class="notification-modal" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">{{ selectedNotification.type || 'Notification' }}</p>
+        <h3>{{ selectedNotification.title }}</h3>
+      </div>
+      <button type="button" class="close-btn" (click)="closePopup()">Ã—</button>
+    </div>
+    <p class="modal-message">{{ selectedNotification.message }}</p>
+    <p class="modal-meta">{{ selectedNotification.createdAt | localizedDate:'medium' }}</p>
+    <div class="modal-actions">
+      <button type="button" *ngIf="selectedNotification.link" (click)="openNotificationLink(selectedNotification)">Open</button>
+      <button type="button" *ngIf="!selectedNotification.read" (click)="markReadFromPopup()">Mark as Read</button>
+      <button type="button" class="secondary" (click)="closePopup()">Close</button>
+    </div>
+  </div>
+</div>
+

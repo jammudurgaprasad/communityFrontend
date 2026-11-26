@@ -1,0 +1,160 @@
+<app-header />
+<main>
+  <section class="about-hero">
+    <div>
+      <p class="eyebrow">ABOUT GATHERLY</p>
+      <h1>Bringing people, services and communities together.</h1>
+      <p>Gatherly is a community-focused platform designed to connect citizens, organizations, services and meaningful opportunities in one accessible digital space.</p>
+      <div class="actions">
+        <a class="button primary" routerLink="/discover-services">Discover Services</a>
+        <a class="button secondary" routerLink="/events">Explore Events</a>
+      </div>
+    </div>
+    <div class="about-image-frame">
+      <img
+        [src]="heroImage"
+        (error)="useFallbackImage($event)"
+        alt="Citizens, volunteers and community organizations connected through Gatherly"
+      />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="heading">
+      <p class="eyebrow">OUR PURPOSE</p>
+      <h2>Why Gatherly exists</h2>
+      <p>Useful community information should be easier to find, understand and act on.</p>
+    </div>
+    <div class="purpose-grid">
+      <article>
+        <b>Better Discoverability</b>
+        <p>Make useful services and opportunities easier to find.</p>
+      </article>
+      <article>
+        <b>Stronger Connections</b>
+        <p>Connect citizens with organizations and initiatives.</p>
+      </article>
+      <article>
+        <b>Inclusive Participation</b>
+        <p>Encourage people from different backgrounds and abilities to participate.</p>
+      </article>
+      <article>
+        <b>Accessible Information</b>
+        <p>Present important service and event information in one organized platform.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section how" id="how-it-works">
+    <div class="heading">
+      <p class="eyebrow">HOW IT WORKS</p>
+      <h2>One platform, different journeys</h2>
+      <p>Gatherly supports each role with clear, purpose-built experiences.</p>
+    </div>
+    <div class="role-grid">
+      <article>
+        <h3>For Citizens</h3>
+        <ol>
+          <li>Browse four service categories.</li>
+          <li>Discover events and organization details.</li>
+          <li>Register and participate in opportunities.</li>
+          <li>Report issues related to completed events when applicable.</li>
+        </ol>
+      </article>
+      <article>
+        <h3>For Organizations</h3>
+        <ol>
+          <li>Register and submit organization information.</li>
+          <li>Wait for admin verification.</li>
+          <li>Manage information and events after approval.</li>
+          <li>View participants associated with events.</li>
+        </ol>
+      </article>
+      <article>
+        <h3>For User Organizers</h3>
+        <ol>
+          <li>Register as a citizen.</li>
+          <li>Apply to become a User Organizer.</li>
+          <li>Wait for admin review and approval.</li>
+          <li>Create and manage events independently after approval.</li>
+        </ol>
+      </article>
+      <article>
+        <h3>For Administrators</h3>
+        <ol>
+          <li>Review organizations and organizer applications.</li>
+          <li>Manage platform users and events.</li>
+          <li>Confirm events where required.</li>
+          <li>Manage the four fixed service categories.</li>
+        </ol>
+      </article>
+    </div>
+  </section>
+
+  <section class="section accessibility" id="accessibility">
+    <div class="heading">
+      <p class="eyebrow">ACCESSIBILITY CENTER</p>
+      <h2>Accessible for everyone</h2>
+      <p>Gatherly focuses on making community information easier to discover and understand.</p>
+    </div>
+    <div class="access-grid">
+      <span>Clear, readable content</span>
+      <span>Responsive layouts</span>
+      <span>Simple navigation</span>
+      <span>Helpful status messages</span>
+      <span>Consistent visual hierarchy</span>
+      <span>Keyboard-friendly controls</span>
+    </div>
+  </section>
+
+  <section class="section support" id="support">
+    <div class="heading">
+      <p class="eyebrow">HELP &amp; SUPPORT</p>
+      <h2>We're here to help</h2>
+    </div>
+    <div class="support-grid">
+      <article>
+        <b>Getting Started</b>
+        <p>Learn how to browse Gatherly and create an account.</p>
+      </article>
+      <article>
+        <b>Finding Services and Events</b>
+        <p>Use categories and event discovery to find opportunities.</p>
+      </article>
+      <article>
+        <b>Account Assistance</b>
+        <p>Access your profile and settings from your dashboard.</p>
+      </article>
+      <article>
+        <b>Event Participation</b>
+        <p>Understand registration and volunteering processes.</p>
+      </article>
+      <article>
+        <b>Organization Assistance</b>
+        <p>Learn about organization registration and verification.</p>
+      </article>
+      <article>
+        <b>Organizer Assistance</b>
+        <p>Understand how citizens can apply to become User Organizers.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="community">
+    <div>
+      <p class="eyebrow">OUR COMMUNITY</p>
+      <h2>Every connection makes a difference.</h2>
+      <p>Citizens, organizations, healthcare providers, support services, learning centers and event organizers all contribute to a more connected community through Gatherly.</p>
+      <a class="button primary" routerLink="/discover-services">Start Exploring</a>
+    </div>
+    <div class="community-map">
+      <span>Citizens</span>
+      <span>Services</span>
+      <strong>Gatherly</strong>
+      <span>Organizations</span>
+      <span>Events</span>
+    </div>
+  </section>
+</main>
+<app-go-to-top />
+<app-footer />

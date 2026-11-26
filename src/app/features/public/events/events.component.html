@@ -1,0 +1,34 @@
+<app-header />
+<main class="events-page">
+  <div class="heading">
+    <p class="eyebrow">COMMUNITY EVENTS</p>
+    <h1>Discover events that bring people together</h1>
+    <p>Explore opportunities to participate, contribute and connect with your community.</p>
+    <input
+      [(ngModel)]="search"
+      type="search"
+      placeholder="Search events, locations or organizations..."
+      aria-label="Search events"
+    />
+  </div>
+  <div class="event-grid" *ngIf="filteredEvents.length; else empty">
+    <article class="event-card" *ngFor="let event of filteredEvents">
+      <img [src]="event.image_url || '/assets/images/logo/gatherly-mark.svg'" [alt]="event.title" />
+      <div>
+        <span>{{ event.category }}</span>
+        <h2>{{ event.title }}</h2>
+        <p>{{ event.description }}</p>
+        <small>{{ event.date }} · {{ event.location }}</small>
+        <a [routerLink]="['/events', event.id]">View Event Details <app-icon name="arrow-right"></app-icon></a>
+      </div>
+    </article>
+  </div>
+  <ng-template #empty>
+    <div class="empty">
+      <h2>No events found</h2>
+      <p>Try a different search or check back soon.</p>
+    </div>
+  </ng-template>
+</main>
+<app-go-to-top />
+<app-footer />

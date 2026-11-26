@@ -1,0 +1,113 @@
+<section class="organization-home">
+  <section class="welcome">
+    <div>
+      <p class="eyebrow">ORGANIZATION PORTAL</p>
+      <h2>Welcome back, {{ organizationName }}!</h2>
+      <p>Manage your services, organize community events and connect with citizens through Gatherly.</p>
+    </div>
+    <span class="welcome-mark" aria-hidden="true">
+      <app-icon name="sparkles"></app-icon>
+    </span>
+  </section>
+
+  <section class="stats-grid">
+    <app-dashboard-stat-card
+      label="Total Events"
+      [value]="events.length"
+      detail="Created by you"
+      icon="calendar"
+      accent="green"
+    />
+    <app-dashboard-stat-card
+      label="Total Participants"
+      [value]="registrations.length"
+      detail="Event registrations"
+      icon="users"
+    />
+    <app-dashboard-stat-card
+      label="Verification Status"
+      [value]="organization?.verification_status || 'Pending'"
+      detail="Admin review status"
+      icon="shield-check"
+      accent="green"
+    />
+  </section>
+
+  <section class="org-grid">
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">YOUR CALENDAR</p>
+          <h3>Upcoming Events</h3>
+        </div>
+        <a routerLink="/organization/my-events">View all</a>
+      </div>
+      <div class="event-row" *ngFor="let event of events.slice(0, 3)">
+        <div>
+          <strong>{{ event.title }}</strong>
+          <span>{{ event.date | localizedDate: 'MMM d, y' }} · {{ event.location }}</span>
+        </div>
+        <b>Published</b>
+        <a [routerLink]="['/events', event.id]">View</a>
+      </div>
+    </article>
+  </section>
+
+  <section class="org-grid">
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">REGISTRATIONS</p>
+          <h3>Recent Event Registrations</h3>
+        </div>
+        <a routerLink="/organization/my-events">View events</a>
+      </div>
+      <div class="registration-row" *ngFor="let registration of registrations">
+        <div class="user-avatar">{{ registration.citizen_name.charAt(0) }}</div>
+        <div>
+          <strong>{{ registration.citizen_name }}</strong>
+          <span>{{ registration.event.title }} · {{ registration.registration_date | localizedDate: 'MMM d, y' }}</span>
+        </div>
+        <b>{{ registration.status | titlecase }}</b>
+      </div>
+    </article>
+
+    <article class="panel verification">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">VERIFICATION</p>
+          <h3>Organization Status</h3>
+        </div>
+      </div>
+      <div class="verification-state" [class.pending]="organization?.verification_status === 'PENDING'">
+        <span><app-icon name="shield-check"></app-icon></span>
+        <div>
+          <strong>{{ organization?.verification_status | titlecase }}</strong>
+          <p *ngIf="organization?.verification_status === 'VERIFIED'">Your organization has been verified by Gatherly administration.</p>
+          <p *ngIf="organization?.verification_status === 'PENDING'">Your application is awaiting admin verification.</p>
+          <p *ngIf="organization?.verification_status === 'UNVERIFIED'">Review the submitted information and contact support if needed.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="quick-actions">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">SHORTCUTS</p>
+        <h3>Quick Actions</h3>
+      </div>
+    </div>
+    <div class="quick-grid">
+      <a routerLink="/organization/create-event">
+        <strong>Create New Event</strong>
+        <span>Bring citizens together <app-icon name="arrow-right"></app-icon></span>
+      </a>
+      <a routerLink="/organization/my-events">
+        <strong>View My Events</strong>
+        <span>Manage your calendar <app-icon name="arrow-right"></app-icon></span>
+      </a>
+    </div>
+  </section>
+</section>
+

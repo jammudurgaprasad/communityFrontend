@@ -1,0 +1,45 @@
+﻿<section class="reports-page">
+  <div class="page-header">
+    <p class="eyebrow">SUPPORT</p>
+    <h2>My Reports</h2>
+    <p>Track your submitted reports and see resolutions from the admin team.</p>
+  </div>
+
+  <div class="tabs">
+    <button type="button" [class.active]="tab === 'active'" (click)="tab = 'active'">Active Reports ({{ activeReports.length }})</button>
+    <button type="button" [class.active]="tab === 'solved'" (click)="tab = 'solved'">Solved Reports ({{ solvedReports.length }})</button>
+    <button type="button" [class.active]="tab === 'rejected'" (click)="tab = 'rejected'">Rejected Reports ({{ rejectedReports.length }})</button>
+  </div>
+
+  <p class="status" *ngIf="isLoading">Loading reports...</p>
+  <p class="status error" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+  <div class="report-list" *ngIf="!isLoading">
+    <article class="report-card" *ngFor="let report of visibleReports">
+      <div class="report-head">
+        <div>
+          <h3>{{ report.subject || 'Report' }}</h3>
+          <p class="meta">{{ report.category || 'General' }} · {{ report.created_at | localizedDate:'mediumDate' }}</p>
+        </div>
+        <span class="pill" [class.solved]="report.status === 'SOLVED'" [class.rejected]="report.status === 'CANCELLED'">{{ displayStatus(report.status) }}</span>
+      </div>
+      <p class="description">{{ report.description }}</p>
+      <p class="meta" *ngIf="report.event_title"><strong>Event:</strong> {{ report.event_title }}</p>
+      <div class="report-document" *ngIf="report.image_url">
+        <strong>Attached document</strong>
+        <a [href]="report.image_url" target="_blank" rel="noopener noreferrer">
+          <img [src]="report.image_url" alt="Report attachment" />
+        </a>
+      </div>
+      <div class="resolution" *ngIf="report.resolution">
+        <strong>Admin resolution</strong>
+        <p>{{ report.resolution }}</p>
+      </div>
+    </article>
+    <div class="empty" *ngIf="!visibleReports.length">
+      <h3>No {{ tab }} reports</h3>
+      <p>Reports you submit will appear here.</p>
+    </div>
+  </div>
+</section>
+

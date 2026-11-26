@@ -1,0 +1,29 @@
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb-list">
+    <li class="breadcrumb-item" *ngFor="let item of items; let last = last">
+      <a class="breadcrumb-link" *ngIf="!last" [routerLink]="item.url">
+        <app-icon
+          *ngIf="item.url === '/'"
+          class="breadcrumb-home-icon"
+          name="home"
+        ></app-icon>
+        <span>{{ item.label }}</span>
+      </a>
+
+      <span class="breadcrumb-current" *ngIf="last" aria-current="page">
+        <app-icon
+          *ngIf="item.url === '/'"
+          class="breadcrumb-home-icon"
+          name="home"
+        ></app-icon>
+        <span>{{ item.label }}</span>
+      </span>
+
+      <app-icon
+        *ngIf="!last"
+        class="breadcrumb-separator"
+        name="chevron-down"
+      ></app-icon>
+    </li>
+  </ol>
+</nav>

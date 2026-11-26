@@ -1,0 +1,238 @@
+﻿<app-header *ngIf="!isCitizenPortal" />
+
+<main class="event-details-page">
+  <a
+    class="back-link"
+    [routerLink]="event ? [portalPrefix + '/discover-services', categoryRoute] : portalPrefix + '/discover-services'"
+  >
+    Back to Events
+  </a>
+
+  <div class="loading-state" *ngIf="isLoading" role="status">
+    <span class="spinner"></span>
+    <p>Loading event details...</p>
+  </div>
+
+  <section class="error-state" *ngIf="errorMessage && !isLoading">
+    <h1>{{ errorMessage }}</h1>
+    <a routerLink="/discover-services">Browse service categories</a>
+  </section>
+
+  <article class="event-layout" *ngIf="event && !isLoading">
+    <div class="event-main">
+      <section class="event-hero">
+        <img [src]="event.image_url || '/assets/images/services/community.svg'" [alt]="event.title" />
+        <div>
+          <p class="eyebrow">{{ event.category }}</p>
+          <h1>{{ event.title }}</h1>
+          <p class="cancelled-alert" *ngIf="isCancelled">
+            This event has been cancelled. Existing registrations have been preserved.
+          </p>
+        </div>
+      </section>
+
+      <section class="content-card">
+        <p class="eyebrow">ABOUT THIS EVENT</p>
+        <h2>Event details</h2>
+        <p>{{ event.full_description }}</p>
+        <dl class="event-facts">
+          <div>
+            <dt>Date</dt>
+            <dd>{{ event.date | localizedDate: 'EEEE, MMMM d, y' }}</dd>
+          </div>
+          <div>
+            <dt>Time</dt>
+            <dd>{{ event.start_time }} - {{ event.end_time }}</dd>
+          </div>
+          <div>
+            <dt>Location</dt>
+            <dd>{{ event.location }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="content-card participation-card" *ngIf="!isCompleted">
+        <p class="eyebrow">GET INVOLVED</p>
+        <h2>Join this event</h2>
+        <p>Reserve your place or offer your time to support this community activity.</p>
+        <div class="actions" *ngIf="!isAdmin && !isCancelled; else nonCitizenActions">
+          <button type="button" [disabled]="isRegistered || isRegistrationClosed || isVolunteered" (click)="register()">
+            {{ isRegistered ? 'Already Registered' : isVolunteered ? 'Registered as Volunteer' : isRegistrationClosed ? 'Registration Closed' : 'Register for this Event' }}
+          </button>
+          <button
+            *ngIf="volunteersAllowed"
+            type="button"
+            class="secondary"
+            [disabled]="isVolunteered || isVolunteering || isVolunteerClosed || isRegistered"
+            (click)="volunteer()"
+          >
+            {{ isVolunteered ? 'Volunteer Confirmed' : isRegistered ? 'Registered as Participant' : isVolunteerClosed ? 'Volunteer Slots Full' : isVolunteering ? 'Sending...' : 'Volunteer for this Event' }}
+          </button>
+          <button *ngIf="isRegistered" type="button" class="secondary" (click)="cancelRegistration()">Cancel Registration</button>
+        </div>
+        <ng-template #nonCitizenActions>
+          <div class="actions" *ngIf="isAdmin && !isCancelled">
+            <button *ngIf="event?.event_status === 'PENDING'" type="button" (click)="approveDialogOpen = true" [disabled]="adminActionLoading">Approve Event</button>
+            <button *ngIf="event?.event_status === 'PENDING'" type="button" class="secondary" (click)="rejectDialogOpen = true" [disabled]="adminActionLoading">Reject Event</button>
+            <span class="status-pill">{{ (event.event_status || 'ACTIVE') | titlecase }}</span>
+          </div>
+          <p class="cancelled-alert" *ngIf="isCancelled">
+            Registration and volunteering are closed because this event was cancelled.
+          </p>
+        </ng-template>
+        <p class="cancelled-alert" *ngIf="!isCancelled && isRegistrationClosed && !isAdmin">Registration is closed because the deadline passed or slots are full.</p>
+        <p class="cancelled-alert" *ngIf="!isCancelled && isRegistrationClosed && isAdmin">Participant registration is currently closed for this event (deadline passed or slots are full). As an admin, you can still review and manage the event status.</p>
+        <p class="confirmation" *ngIf="confirmationMessage" role="status">{{ confirmationMessage }}</p>
+        <p class="confirmation" *ngIf="adminActionMessage" role="status">{{ adminActionMessage }}</p>
+      </section>
+
+      <section class="content-card completed-card" *ngIf="!isAdmin && !isCompleted">
+        <h2>Report Event</h2>
+        <p>
+          If something about this event looks wrong, unsafe, or misleading, let our administrators know. Every report is reviewed and the reported event can be cancelled by an administrator.
+        </p>
+        <button
+          type="button"
+          class="report-button"
+          [disabled]="hasReported"
+          (click)="openReport()"
+        >
+          {{ hasReported ? 'Report Submitted' : 'Report Event' }}
+        </button>
+        <p class="report-hint" *ngIf="!isLoggedIn">
+          <a [routerLink]="['/login']" [queryParams]="{ redirectUrl: router.url }">Sign in</a>
+          to report this event.
+        </p>
+      </section>
+    </div>
+
+    <aside class="organization-card">
+      <p class="eyebrow">ORGANIZATION</p>
+      <div class="organization-heading">
+        <img
+          [src]="event.organization.profile_pic || '/assets/images/logo/gatherly-mark.svg'"
+          [alt]="event.organization.organization_name"
+        />
+        <div>
+          <h2>{{ event.organization.organization_name }}</h2>
+          <span *ngIf="event.organization.verification_status === 'VERIFIED'" class="verified">
+            <app-icon name="shield-check"></app-icon>
+            Verified organization
+          </span>
+          <span *ngIf="event.organization.verification_status !== 'VERIFIED'" class="verification-status">
+            {{ event.organization.verification_status | titlecase }}
+          </span>
+        </div>
+      </div>
+      <p>{{ event.organization.description }}</p>
+      <a class="organization-link" [routerLink]="['/organizations', event.organization.id]">
+        View Organization
+      </a>
+      <dl>
+        <div>
+          <dt>Address</dt>
+          <dd>{{ event.organization.organization_address }}</dd>
+        </div>
+        <div *ngIf="event.organization.email_id">
+          <dt>Email</dt>
+          <dd>
+            <a [href]="'mailto:' + event.organization.email_id">{{ event.organization.email_id }}</a>
+          </dd>
+        </div>
+        <div *ngIf="event.organization.phone_no">
+          <dt>Phone</dt>
+          <dd>
+            <a [href]="'tel:' + event.organization.phone_no">{{ event.organization.phone_no }}</a>
+          </dd>
+        </div>
+      </dl>
+    </aside>
+  </article>
+</main>
+
+<app-confirmation-dialog
+  [open]="reportDialogOpen"
+  [customContent]="true"
+  title="Report Event"
+  (cancelled)="reportDialogOpen = false"
+>
+  <div class="report-form" role="dialog" aria-modal="true" aria-label="Report Event">
+    <p class="eyebrow">REPORT EVENT</p>
+    <h2>Report Event</h2>
+    <label>
+      <span>Event Name</span>
+      <input [value]="event?.title || ''" readonly />
+    </label>
+    <label>
+      <span>Description</span>
+      <textarea
+        [(ngModel)]="reportDescription"
+        rows="5"
+        placeholder="Please describe the issue you experienced during or after the event..."
+      >
+      </textarea>
+    </label>
+    <label>
+      <span>
+        Upload Image
+        <em>(Optional)</em>
+      </span>
+      <input type="file" accept="image/*" (change)="onReportImageSelected($event)" />
+    </label>
+    <div class="report-preview" *ngIf="reportImagePreview">
+      <img [src]="reportImagePreview" alt="Selected issue attachment" />
+      <button type="button" (click)="removeReportImage()">Remove image</button>
+    </div>
+    <p class="report-error" *ngIf="reportError">{{ reportError }}</p>
+    <div class="report-actions">
+      <button type="button" class="cancel" (click)="reportDialogOpen = false">Cancel</button>
+      <button
+        type="button"
+        [disabled]="reportSubmitting || !reportDescription.trim()"
+        (click)="submitReport()"
+      >
+        {{ reportSubmitting ? 'Submitting...' : 'Submit Report' }}
+      </button>
+    </div>
+  </div>
+</app-confirmation-dialog>
+
+<app-confirmation-dialog
+  [open]="registrationDialogOpen"
+  title="Register for this event?"
+  [message]="'Would you like to register for ' + (event?.title || 'this event') + '?'"
+  confirmLabel="Confirm Registration"
+  (confirmed)="confirmRegistration()"
+  (cancelled)="registrationDialogOpen = false"
+/>
+
+<app-confirmation-dialog
+  [open]="volunteerDialogOpen"
+  title="Volunteer for this event?"
+  message="Would you like to volunteer? After confirmation, you can contact the organization directly."
+  confirmLabel="Yes, volunteer"
+  (confirmed)="confirmVolunteer()"
+  (cancelled)="cancelVolunteer()"
+/>
+
+<app-confirmation-dialog
+  [open]="approveDialogOpen"
+  title="Approve this event?"
+  [message]="'This will approve ' + (event?.title || 'this event') + ' and make it visible to users.'"
+  confirmLabel="Approve Event"
+  (confirmed)="confirmApproveEvent()"
+  (cancelled)="approveDialogOpen = false"
+/>
+
+<app-confirmation-dialog
+  [open]="rejectDialogOpen"
+  title="Reject this event?"
+  [message]="'This will reject ' + (event?.title || 'this event') + '. The organizer will be notified by status.'"
+  confirmLabel="Reject Event"
+  (confirmed)="confirmRejectEvent()"
+  (cancelled)="rejectDialogOpen = false"
+/>
+
+<app-footer *ngIf="!isCitizenPortal" />
+<app-go-to-top />
+

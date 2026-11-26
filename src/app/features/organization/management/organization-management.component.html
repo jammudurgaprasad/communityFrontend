@@ -1,0 +1,228 @@
+<p class="error-message" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+
+<section class="organization-page" *ngIf="kind === 'organization' && organization">
+  <div class="page-intro">
+    <p class="eyebrow">ORGANIZATION PROFILE</p>
+    <h2>My Organization</h2>
+    <p>Manage the information submitted during organization registration.</p>
+  </div>
+  <p class="message" *ngIf="message">{{ message }}</p>
+  <div class="org-profile-layout">
+    <aside class="org-card">
+      <img
+        [src]="organization.profile_pic || '/assets/images/logo/gatherly-mark.svg'"
+        [alt]="organization.organization_name"
+      />
+      <h3>{{ organization.organization_name }}</h3>
+      <span>{{ organization.organization_type }}</span>
+      <b class="status-pill">{{ organization.verification_status | titlecase }}</b>
+    </aside>
+    <form class="form-card" (ngSubmit)="saveOrganization()">
+      <h3>Organization information</h3>
+      <div class="form-grid">
+        <label>
+          <span>Organization Name</span>
+          <input [(ngModel)]="organization.organization_name" name="name" />
+        </label>
+        <label>
+          <span>Registration Number</span>
+          <input [value]="organization.registration_number" readonly />
+        </label>
+        <label>
+          <span>Start Date</span>
+          <input [value]="organization.start_date | localizedDate: 'MMM d, y'" readonly />
+        </label>
+        <label>
+          <span>Email ID</span>
+          <input [(ngModel)]="organization.email_id" name="email" type="email" />
+        </label>
+        <label>
+          <span>Phone Number</span>
+          <input [(ngModel)]="organization.phone_no" name="phone" />
+        </label>
+        <label>
+          <span>Website URL</span>
+          <input [(ngModel)]="organization.website_url" name="website" />
+        </label>
+        <label class="full">
+          <span>Address</span>
+          <textarea [(ngModel)]="organization.organization_address" name="address" rows="3"></textarea>
+        </label>
+      </div>
+      <div class="readonly-facts">
+        <span>Verified by admin: <strong>{{ organization.verified_by_admin || 'Not verified' }}</strong></span>
+        <span>Verification date: <strong>{{ organization.verification_date || 'Pending' }}</strong></span>
+        <span>Created at: <strong>{{ organization.created_at }}</strong></span>
+      </div>
+      <div class="documents">
+        <h4>Supporting Documents</h4>
+        <a
+          *ngFor="let document of organization.supporting_documents"
+          [href]="documentUrl(document)"
+          target="_blank"
+          rel="noopener"
+        >
+          {{ document }} <app-icon name="arrow-right"></app-icon>
+        </a>
+      </div>
+      <button type="submit">Save Permitted Changes</button>
+    </form>
+  </div>
+</section>
+
+<section class="organization-page" *ngIf="kind === 'services'">
+  <div class="page-intro">
+    <div>
+      <p class="eyebrow">LISTINGS</p>
+      <h2>My Services</h2>
+      <p>Manage services listed by your organization across the four Gatherly categories.</p>
+    </div>
+    <button type="button" class="primary-button" (click)="showServiceForm = !showServiceForm">Add New Service</button>
+  </div>
+  <p class="message" *ngIf="message">{{ message }}</p>
+  <form class="inline-form" *ngIf="showServiceForm" [formGroup]="serviceForm" (ngSubmit)="submitService()">
+    <label>
+      <span>Service Name</span>
+      <input formControlName="service_name" />
+    </label>
+    <label>
+      <span>Category</span>
+      <select formControlName="category">
+        <option value="">Select category</option>
+        <option *ngFor="let item of categories" [value]="item">{{ item }}</option>
+      </select>
+    </label>
+    <label>
+      <span>Location</span>
+      <input formControlName="location" />
+    </label>
+    <label class="full">
+      <span>Description</span>
+      <textarea formControlName="description" rows="2"></textarea>
+    </label>
+    <button type="submit" [disabled]="isSubmitting">{{ isSubmitting ? 'Saving...' : 'Save Service' }}</button>
+  </form>
+  <div class="filter-row">
+    <input [(ngModel)]="searchText" placeholder="Search services..." />
+    <select [(ngModel)]="category">
+      <option value="">All categories</option>
+      <option *ngFor="let item of categories" [value]="item">{{ item }}</option>
+    </select>
+  </div>
+  <div class="service-list">
+    <article class="service-item" *ngFor="let service of filteredServices">
+      <div>
+        <strong>{{ service.service_name }}</strong>
+        <span>{{ service.category }} · {{ service.location }}</span>
+        <p>{{ service.description }}</p>
+      </div>
+      <b>Listed</b>
+      <a [routerLink]="['/discover-services', service.category.toLowerCase().replaceAll(' ', '-')]">View</a>
+      <button type="button" (click)="askDelete(service)">Delete</button>
+    </article>
+  </div>
+</section>
+
+<section class="organization-page" *ngIf="kind === 'events'">
+  <div class="page-intro">
+    <div>
+      <p class="eyebrow">CALENDAR</p>
+      <h2>My Events</h2>
+      <p>Manage events created by your organization.</p>
+    </div>
+    <a class="primary-button" routerLink="/organization/create-event">Create Event</a>
+  </div>
+  <div class="filter-row">
+    <button type="button" class="tab-btn" [class.active]="eventTab==='active'" (click)="eventTab='active'">Active Events</button>
+    <button type="button" class="tab-btn" [class.active]="eventTab==='completed'" (click)="eventTab='completed'">Completed Events</button>
+  </div>
+  <div class="filter-row">
+    <input [(ngModel)]="searchText" placeholder="Search events..." />
+    <select [(ngModel)]="category">
+      <option value="">All categories</option>
+      <option *ngFor="let item of categories" [value]="item">{{ item }}</option>
+    </select>
+  </div>
+  <div class="event-list">
+    <article class="event-item" *ngFor="let event of filteredEvents">
+      <img
+        [src]="event.image_url || '/assets/images/services/community.svg'"
+        [alt]="event.title"
+      />
+      <div>
+        <strong>{{ event.title }}</strong>
+        <span>{{ event.category }} · {{ event.date | localizedDate: 'MMM d, y' }} · {{ event.location }}</span>
+        <p>{{ event.description }}</p>
+      </div>
+      <b *ngIf="isCancelled(event) || (event.event_status && event.event_status !== 'ACTIVE' && event.event_status !== 'APPROVED')">{{ isCancelled(event) ? 'Cancelled' : (event.event_status | titlecase) }}</b>
+      <a [routerLink]="['/events', event.id]">
+        <app-icon name="eye"></app-icon>
+        View Event
+      </a>
+      <a [routerLink]="['/organization/my-events', event.id, 'participants']">
+        <app-icon name="users"></app-icon>
+        Participants &amp; Volunteers
+      </a>
+      <button *ngIf="!isCancelled(event)" type="button" (click)="askCancelEvent(event)">Cancel Event</button>
+    </article>
+  </div>
+</section>
+
+<section class="organization-page" *ngIf="kind === 'participants'">
+  <div class="page-intro">
+    <p class="eyebrow">REGISTRATIONS</p>
+    <h2>Event Participants</h2>
+    <p>Review citizens registered for your organization's events.</p>
+  </div>
+  <div class="filter-row">
+    <input [(ngModel)]="searchText" placeholder="Search participants..." />
+    <select [(ngModel)]="status">
+      <option value="">All statuses</option>
+      <option value="REGISTERED">Registered</option>
+      <option value="ATTENDED">Attended</option>
+      <option value="CANCELLED">Cancelled</option>
+    </select>
+  </div>
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Citizen</th>
+          <th>Email</th>
+          <th>Event</th>
+          <th>Registered</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let registration of filteredRegistrations">
+          <td>{{ registration.citizen_name }}</td>
+          <td>{{ registration.email_id }}</td>
+          <td>{{ registration.event.title }}</td>
+          <td>{{ registration.registration_date | localizedDate: 'MMM d, y' }}</td>
+          <td>
+            <span class="status-pill">{{ registration.status | titlecase }}</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<app-confirmation-dialog
+  [open]="!!serviceToDelete"
+  title="Delete this service?"
+  message="This permanently removes the service listing from Gatherly."
+  confirmLabel="Delete service"
+  (confirmed)="confirmDelete()"
+  (cancelled)="serviceToDelete = undefined"
+/>
+<app-confirmation-dialog
+  [open]="!!eventToCancel"
+  title="Cancel this event?"
+  message="The event will be shown as cancelled to registered citizens. Their registration records will be preserved."
+  confirmLabel="Cancel event"
+  (confirmed)="cancelEvent()"
+  (cancelled)="eventToCancel = undefined"
+/>
+

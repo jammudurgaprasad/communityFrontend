@@ -1,0 +1,377 @@
+<header class="site-header">
+  <div class="header-container">
+    <!-- BRAND & LOCATION BLOCK (LEFT) -->
+    <div class="brand-group">
+      <div class="brand-stack">
+        <a class="brand" routerLink="/" aria-label="Gatherly home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 44 44">
+              <path d="M22 3.5a18.5 18.5 0 1 0 18.5 18.5H22V14.2h9.2A9.8 9.8 0 1 1 22 12.2V3.5Z" />
+              <circle cx="22" cy="22" r="4.6" />
+            </svg>
+          </span>
+          <span class="brand-name">Gatherly</span>
+        </a>
+        <button
+          type="button"
+          class="location-trigger dropdown-trigger-btn"
+          [class.active]="activeDropdown === 'location'"
+          (click)="toggleDropdown('location', $event)"
+          aria-label="Change location"
+          [attr.aria-expanded]="activeDropdown === 'location'"
+        >
+          <span class="location-text">{{ displayLocation }}</span>
+          <app-icon name="chevron-down" class="dropdown-chevron" [class.rotated]="activeDropdown === 'location'"></app-icon>
+        </button>
+      </div>
+
+      <!-- Location Pincode Modal Backdrop -->
+      <div
+        class="location-backdrop"
+        *ngIf="activeDropdown === 'location'"
+        (click)="closeAllDropdowns()"
+        aria-hidden="true"
+      ></div>
+
+      <!-- Location Pincode Popup (Asks ONLY Pincode) -->
+      <div
+        class="location-popup"
+        *ngIf="activeDropdown === 'location'"
+        (click)="$event.stopPropagation()"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Enter pincode"
+      >
+        <div class="popup-head">
+          <div class="popup-title-box">
+            <app-icon name="map-marker" class="title-pin-icon"></app-icon>
+            <div>
+              <h3>Enter Pincode</h3>
+              <p>Enter 6-digit Maharashtra pincode to locate your city</p>
+            </div>
+          </div>
+          <button type="button" class="popup-close-btn" aria-label="Close" (click)="closeAllDropdowns()">
+            <app-icon name="times"></app-icon>
+          </button>
+        </div>
+
+        <form class="pincode-form" (ngSubmit)="applyPincode()" novalidate>
+          <div class="pincode-input-box" [class.error]="!!pincodeError">
+            <app-icon name="map-marker" class="box-icon"></app-icon>
+            <input
+              type="text"
+              inputmode="numeric"
+              maxlength="6"
+              [(ngModel)]="pincodeInput"
+              name="pincodeInput"
+              placeholder="e.g. 400001, 411001"
+              (keydown.enter)="applyPincode()"
+              autocomplete="postal-code"
+              autofocus
+            />
+          </div>
+
+          <p class="pincode-error-msg" *ngIf="pincodeError" role="alert">
+            {{ pincodeError }}
+          </p>
+
+          <div class="popup-actions">
+            <button
+              type="submit"
+              class="btn-submit-pincode"
+              [disabled]="isLoadingPincode || !pincodeInput"
+            >
+              <span *ngIf="!isLoadingPincode">Submit</span>
+              <span *ngIf="isLoadingPincode">Checking...</span>
+            </button>
+          </div>
+        </form>
+
+        <button
+          type="button"
+          class="btn-reset-pincode"
+          *ngIf="isLocationCustom"
+          (click)="clearPincode()"
+        >
+          Reset to Default Location
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN NAVIGATION (CENTER - DESKTOP) -->
+    <nav class="main-nav" aria-label="Main navigation">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeAllDropdowns()">Home</a>
+
+      <!-- Discover Dropdown -->
+      <div class="nav-dropdown-wrap">
+        <button
+          type="button"
+          class="nav-link-btn dropdown-trigger-btn"
+          [class.active]="isDiscoverActive || activeDropdown === 'discover'"
+          (click)="toggleDropdown('discover', $event)"
+          [attr.aria-expanded]="activeDropdown === 'discover'"
+        >
+          <span>Discover</span>
+          <app-icon name="chevron-down" class="dropdown-chevron" [class.rotated]="activeDropdown === 'discover'"></app-icon>
+        </button>
+        <div class="dropdown nav-dropdown" *ngIf="activeDropdown === 'discover'" (click)="$event.stopPropagation()">
+          <a routerLink="/discover-services" (click)="closeAllDropdowns()">
+            <app-icon name="heart"></app-icon>
+            <div>
+              <strong>All Services</strong>
+              <small>Explore all community initiatives</small>
+            </div>
+          </a>
+          <a routerLink="/discover-services/ngo-support" (click)="closeAllDropdowns()">
+            <app-icon name="users"></app-icon>
+            <div>
+              <strong>NGOs &amp; Community Support</strong>
+              <small>Local welfare and assistance</small>
+            </div>
+          </a>
+          <a routerLink="/discover-services/health-wellness" (click)="closeAllDropdowns()">
+            <app-icon name="stethoscope"></app-icon>
+            <div>
+              <strong>Healthcare &amp; Wellness</strong>
+              <small>Camps, clinics &amp; blood drives</small>
+            </div>
+          </a>
+          <a routerLink="/discover-services/education-youth" (click)="closeAllDropdowns()">
+            <app-icon name="graduation"></app-icon>
+            <div>
+              <strong>Education &amp; Youth</strong>
+              <small>Workshops, talks &amp; skill camps</small>
+            </div>
+          </a>
+          <a routerLink="/discover-services/environment" (click)="closeAllDropdowns()">
+            <app-icon name="leaf"></app-icon>
+            <div>
+              <strong>Environment</strong>
+              <small>Cleanups and eco drives</small>
+            </div>
+          </a>
+          <a routerLink="/discover-services/sports-fitness" (click)="closeAllDropdowns()">
+            <app-icon name="star"></app-icon>
+            <div>
+              <strong>Sports &amp; Fitness</strong>
+              <small>Marathons, games &amp; tournaments</small>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <a routerLink="/events" routerLinkActive="active" (click)="closeAllDropdowns()">Events</a>
+
+      <!-- About Dropdown -->
+      <div class="nav-dropdown-wrap">
+        <button
+          type="button"
+          class="nav-link-btn dropdown-trigger-btn"
+          [class.active]="isAboutActive || activeDropdown === 'about'"
+          (click)="toggleDropdown('about', $event)"
+          [attr.aria-expanded]="activeDropdown === 'about'"
+        >
+          <span>About</span>
+          <app-icon name="chevron-down" class="dropdown-chevron" [class.rotated]="activeDropdown === 'about'"></app-icon>
+        </button>
+        <div class="dropdown nav-dropdown about-dropdown" *ngIf="activeDropdown === 'about'" (click)="$event.stopPropagation()">
+          <a routerLink="/about" (click)="closeAllDropdowns()">
+            <app-icon name="info"></app-icon>
+            <div>
+              <strong>About Gatherly</strong>
+              <small>Connecting people &amp; communities</small>
+            </div>
+          </a>
+          <a routerLink="/about" fragment="mission" (click)="closeAllDropdowns()">
+            <app-icon name="flag"></app-icon>
+            <div>
+              <strong>Our Mission</strong>
+              <small>Trust, verification &amp; civic action</small>
+            </div>
+          </a>
+          <a routerLink="/organization-registration" (click)="closeAllDropdowns()">
+            <app-icon name="building"></app-icon>
+            <div>
+              <strong>Register Organization</strong>
+              <small>Join as a verified NGO or provider</small>
+            </div>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- HEADER ACTIONS (RIGHT: LANGUAGE & ACCOUNT / HAMBURGER) -->
+    <div class="header-actions">
+      <!-- Language Dropdown (Always in top navbar for both Desktop & Mobile) -->
+      <div class="nav-dropdown-wrap language-dropdown-wrap">
+        <button
+          type="button"
+          class="language-btn dropdown-trigger-btn"
+          [class.active]="activeDropdown === 'language'"
+          (click)="toggleDropdown('language', $event)"
+          aria-label="Change language"
+          [attr.aria-expanded]="activeDropdown === 'language'"
+        >
+          <app-icon name="globe" class="lang-globe-icon"></app-icon>
+          <span class="language-text">{{ currentLanguageLabel }}</span>
+          <app-icon name="chevron-down" class="dropdown-chevron" [class.rotated]="activeDropdown === 'language'"></app-icon>
+        </button>
+        <div class="dropdown language-dropdown" *ngIf="activeDropdown === 'language'" (click)="$event.stopPropagation()">
+          <button
+            type="button"
+            *ngFor="let option of languageOptions"
+            class="lang-item-btn"
+            [class.active]="option.code === currentLanguageCode"
+            (click)="selectLanguage(option.code)"
+          >
+            <span class="lang-option-name">{{ option.label }}</span>
+            <span class="lang-active-check" *ngIf="option.code === currentLanguageCode">✓</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Account Button (Desktop only - in Mobile it is inside the sidebar) -->
+      <div class="nav-dropdown-wrap account-dropdown-wrap desktop-only">
+        <button
+          type="button"
+          class="account-btn dropdown-trigger-btn"
+          [class.active]="activeDropdown === 'account'"
+          (click)="toggleDropdown('account', $event)"
+          [attr.aria-label]="isLoggedIn ? 'Account: ' + accountName : 'Account'"
+          [attr.aria-expanded]="activeDropdown === 'account'"
+        >
+          <app-icon [name]="isLoggedIn ? 'user' : 'user'"></app-icon>
+        </button>
+        <div class="dropdown account-dropdown" *ngIf="activeDropdown === 'account'" (click)="$event.stopPropagation()">
+          <ng-container *ngIf="isLoggedIn; else guestMenu">
+            <div class="account-card-header">
+              <strong>{{ accountName }}</strong>
+              <span class="role-pill">{{ currentRoleLabel }}</span>
+            </div>
+            <a [routerLink]="dashboardLink" (click)="closeAllDropdowns()">
+              <app-icon name="chart"></app-icon>
+              My Dashboard
+            </a>
+            <a href="#" (click)="$event.preventDefault(); logout()">
+              <app-icon name="logout"></app-icon>
+              Logout
+            </a>
+          </ng-container>
+          <ng-template #guestMenu>
+            <a routerLink="/login" (click)="closeAllDropdowns()">
+              <app-icon name="key"></app-icon>
+              Login
+            </a>
+            <a routerLink="/register" (click)="closeAllDropdowns()">
+              <app-icon name="plus"></app-icon>
+              Citizen Register
+            </a>
+            <a routerLink="/organization-registration" (click)="closeAllDropdowns()">
+              <app-icon name="building"></app-icon>
+              Organization Register
+            </a>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- Mobile Hamburger Button (Mobile only) -->
+      <button
+        class="menu-button mobile-only"
+        type="button"
+        aria-label="Toggle navigation menu"
+        aria-controls="mobile-navigation"
+        [attr.aria-expanded]="mobileMenuOpen"
+        (click)="toggleMobileMenu($event)"
+      >
+        <app-icon [name]="mobileMenuOpen ? 'times' : 'menu'"></app-icon>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- MOBILE MENU BACKDROP / SCRIM (Click anywhere closes it) -->
+<div
+  class="mobile-menu-scrim"
+  *ngIf="mobileMenuOpen"
+  (click)="closeMobileMenu()"
+  aria-hidden="true"
+></div>
+
+<!-- MOBILE SIDEBAR DRAWER -->
+<nav
+  id="mobile-navigation"
+  class="mobile-nav"
+  *ngIf="mobileMenuOpen"
+  aria-label="Mobile navigation"
+>
+  <div class="mobile-nav-head">
+    <div class="mobile-brand">
+      <span class="brand-mark small" aria-hidden="true">
+        <svg viewBox="0 0 44 44">
+          <path d="M22 3.5a18.5 18.5 0 1 0 18.5 18.5H22V14.2h9.2A9.8 9.8 0 1 1 22 12.2V3.5Z" />
+          <circle cx="22" cy="22" r="4.6" />
+        </svg>
+      </span>
+      <strong>Gatherly</strong>
+    </div>
+    <button type="button" class="mobile-close" aria-label="Close menu" (click)="closeMobileMenu()">
+      <app-icon name="times"></app-icon>
+    </button>
+  </div>
+
+  <!-- Mobile Navigation Links -->
+  <div class="mobile-nav-section">
+    <p class="section-title">Navigation</p>
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMobileMenu()">
+      <app-icon name="home"></app-icon>
+      Home
+    </a>
+    <a routerLink="/discover-services" routerLinkActive="active" (click)="closeMobileMenu()">
+      <app-icon name="heart"></app-icon>
+      Discover Services
+    </a>
+    <a routerLink="/events" routerLinkActive="active" (click)="closeMobileMenu()">
+      <app-icon name="calendar"></app-icon>
+      Events
+    </a>
+    <a routerLink="/about" routerLinkActive="active" (click)="closeMobileMenu()">
+      <app-icon name="info"></app-icon>
+      About Gatherly
+    </a>
+  </div>
+
+  <!-- Mobile Account Actions -->
+  <div class="mobile-nav-section">
+    <p class="section-title">Account</p>
+    <ng-container *ngIf="isLoggedIn; else guestMobileActions">
+      <div class="mobile-user-card">
+        <strong>{{ accountName }}</strong>
+        <span class="role-pill">{{ currentRoleLabel }}</span>
+      </div>
+      <a [routerLink]="dashboardLink" (click)="closeMobileMenu()">
+        <app-icon name="chart"></app-icon>
+        My Dashboard
+      </a>
+      <a href="#" (click)="$event.preventDefault(); logout()">
+        <app-icon name="logout"></app-icon>
+        Logout
+      </a>
+    </ng-container>
+    <ng-template #guestMobileActions>
+      <a routerLink="/login" (click)="closeMobileMenu()">
+        <app-icon name="key"></app-icon>
+        Login
+      </a>
+      <a routerLink="/register" (click)="closeMobileMenu()">
+        <app-icon name="plus"></app-icon>
+        Citizen Registration
+      </a>
+      <a routerLink="/organization-registration" (click)="closeMobileMenu()">
+        <app-icon name="building"></app-icon>
+        Organization Registration
+      </a>
+    </ng-template>
+  </div>
+</nav>
+
+<app-breadcrumb *ngIf="showBreadcrumb" class="site-breadcrumb"></app-breadcrumb>

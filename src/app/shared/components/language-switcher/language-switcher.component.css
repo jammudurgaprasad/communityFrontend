@@ -1,0 +1,141 @@
+:host {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.lang-switcher-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.lang-switcher-btn {
+  border: 1px solid #CBD5E1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0F2F64;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 13px;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.lang-switcher-btn:hover,
+.lang-switcher-wrap.open .lang-switcher-btn {
+  border-color: #0F2F64;
+  background: #F8FAFC;
+}
+
+.globe-icon {
+  font-size: 15px;
+  color: #0F2F64;
+  flex: none;
+}
+
+.lang-label {
+  line-height: 1;
+}
+
+.chevron-icon {
+  font-size: 11px;
+  color: #64748B;
+  transition: transform 0.2s ease, color 0.15s ease;
+  flex: none;
+}
+
+.chevron-icon.rotated {
+  transform: rotate(180deg);
+  color: #0F2F64;
+}
+
+/* Dropdown Menu Popup - anchored to right so it never overflows off mobile screens */
+.lang-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  left: auto;
+  min-width: 150px;
+  max-width: calc(100vw - 32px);
+  background: #ffffff;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.04);
+  padding: 6px;
+  z-index: 1000;
+  animation: popupFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+@keyframes popupFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.lang-option-btn {
+  width: 100%;
+  min-height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #334155;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.lang-option-btn:hover {
+  background: #EDF4FB;
+  color: #0F2F64;
+}
+
+.lang-option-btn.active {
+  background: #EDF4FB;
+  color: #0F2F64;
+  font-weight: 700;
+}
+
+.active-check {
+  color: #237D29;
+  font-weight: 900;
+  font-size: 13px;
+}
+
+@media (max-width: 480px) {
+  .lang-switcher-btn {
+    padding: 5px 10px;
+    font-size: 12px;
+    min-height: 34px;
+    gap: 5px;
+  }
+
+  .globe-icon {
+    font-size: 14px;
+  }
+
+  .chevron-icon {
+    font-size: 10px;
+  }
+}

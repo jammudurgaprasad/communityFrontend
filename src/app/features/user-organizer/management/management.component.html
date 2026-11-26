@@ -1,0 +1,185 @@
+<p class="error-message" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+
+<section class="organization-page" *ngIf="kind === 'organizer-profile' && profile">
+  <div class="page-intro">
+    <p class="eyebrow">ORGANIZER PROFILE</p>
+    <h2>My Organizer Profile</h2>
+    <p>Manage the public profile citizens see when exploring your community work.</p>
+  </div>
+  <p class="message" *ngIf="message">{{ message }}</p>
+  <div class="org-profile-layout">
+    <aside class="org-card">
+      <img [src]="profile.profile_pic" [alt]="profile.first_name + ' ' + profile.last_name" />
+      <h3>{{ profile.first_name }} {{ profile.last_name }}</h3>
+      <span>Individual Event Organizer</span>
+      <b class="status-pill">Active</b>
+    </aside>
+    <form class="form-card" (ngSubmit)="saveProfile()">
+      <h3>Organizer information</h3>
+      <div class="form-grid">
+        <label>
+          <span>Organizer Name</span>
+          <input [(ngModel)]="profile.first_name" name="firstName" />
+        </label>
+        <label>
+          <span>Last Name</span>
+          <input [(ngModel)]="profile.last_name" name="lastName" />
+        </label>
+        <label>
+          <span>Email ID</span>
+          <input [(ngModel)]="profile.email_id" name="email" type="email" />
+        </label>
+        <label>
+          <span>Phone Number</span>
+          <input [(ngModel)]="profile.phone_number" name="phone" />
+        </label>
+        <label class="full">
+          <span>Address</span>
+          <textarea [(ngModel)]="profile.address" name="address" rows="2"></textarea>
+        </label>
+        <label class="full">
+          <span>Short Bio</span>
+          <textarea [(ngModel)]="profile.bio" name="bio" rows="2"></textarea>
+        </label>
+        <label class="full">
+          <span>Areas of Interest</span>
+          <input [(ngModel)]="profile.interests" name="interests" />
+        </label>
+      </div>
+      <div class="readonly-facts">
+        <span>Role: <strong>User Organizer</strong></span>
+        <span>Your bio and interests are saved to your account profile.</span>
+      </div>
+      <button type="submit">Save Permitted Changes</button>
+    </form>
+  </div>
+</section>
+
+<section class="organization-page" *ngIf="kind === 'services'">
+  <div class="page-intro">
+    <div>
+      <p class="eyebrow">LISTINGS</p>
+      <h2>My Services</h2>
+      <p>Service listings are published by verified organizations.</p>
+    </div>
+  </div>
+  <p class="message" *ngIf="message">{{ message }}</p>
+  <p>User Organizers can create and manage events. To publish a service listing, register and verify an organization account.</p>
+  <div class="service-list">
+    <article class="service-item" *ngFor="let service of filteredServices">
+      <div>
+        <strong>{{ service.service_name }}</strong>
+        <span>{{ service.category }} · {{ service.location }}</span>
+        <p>{{ service.description }}</p>
+      </div>
+      <b>Listed</b>
+      <a [routerLink]="['/discover-services', service.category.toLowerCase().replaceAll(' ', '-')]">View</a>
+    </article>
+  </div>
+</section>
+
+<section class="organization-page" *ngIf="kind === 'events'">
+  <div class="page-intro">
+    <div>
+      <p class="eyebrow">CALENDAR</p>
+      <h2>My Events</h2>
+      <p>Manage events you organized and track events you participate in.</p>
+    </div>
+    <a class="primary-button" routerLink="/user-organizer/create-event">Create New Event</a>
+  </div>
+
+  <div class="filter-row">
+    <button type="button" class="tab-btn" [class.active]="mainTab==='organized'" (click)="mainTab='organized'">Organized Events</button>
+    <button type="button" class="tab-btn" [class.active]="mainTab==='participated'" (click)="mainTab='participated'">Participated Events</button>
+  </div>
+
+  <div class="filter-row" *ngIf="mainTab==='organized'">
+    <button type="button" class="tab-btn" [class.active]="organizedTab==='active'" (click)="organizedTab='active'">Active Events</button>
+    <button type="button" class="tab-btn" [class.active]="organizedTab==='completed'" (click)="organizedTab='completed'">Completed Events</button>
+  </div>
+  <div class="filter-row" *ngIf="mainTab==='participated'">
+    <button type="button" class="tab-btn" [class.active]="participatedTab==='active'" (click)="participatedTab='active'">Active Events</button>
+    <button type="button" class="tab-btn" [class.active]="participatedTab==='completed'" (click)="participatedTab='completed'">Completed Events</button>
+  </div>
+
+  <div class="filter-row">
+    <input [(ngModel)]="searchText" placeholder="Search events..." />
+    <select [(ngModel)]="category">
+      <option value="">All categories</option>
+      <option *ngFor="let item of categories" [value]="item">{{ item }}</option>
+    </select>
+  </div>
+
+  <div class="event-list">
+    <article class="event-item" *ngFor="let event of activeMainEvents">
+      <img [src]="event.image_url || '/assets/images/services/community.svg'" [alt]="event.title" />
+      <div>
+        <strong>{{ event.title }}</strong>
+        <span>{{ event.category }} · {{ event.date | localizedDate: 'MMM d, y' }} · {{ event.location }}</span>
+        <p>{{ event.description }}</p>
+      </div>
+      <b *ngIf="isCancelled(event) || (event.event_status && event.event_status !== 'ACTIVE' && event.event_status !== 'APPROVED')">{{ isCancelled(event) ? 'Cancelled' : (event.event_status | titlecase) }}</b>
+      <a [routerLink]="['/events', event.id]">
+        <app-icon name="eye"></app-icon>
+        View Event
+      </a>
+      <a *ngIf="mainTab==='organized'" [routerLink]="['/user-organizer/my-events', event.id, 'participants']">
+        <app-icon name="users"></app-icon>
+        Participants &amp; Volunteers
+      </a>
+      <button *ngIf="mainTab==='organized' && !isCancelled(event)" type="button" (click)="askCancelEvent(event)">Cancel Event</button>
+    </article>
+    <p class="empty-state" *ngIf="!activeMainEvents.length">No events found in this tab.</p>
+  </div>
+</section>
+
+<section class="organization-page" *ngIf="kind === 'participants'">
+  <div class="page-intro">
+    <p class="eyebrow">REGISTRATIONS</p>
+    <h2>Event Participants</h2>
+    <p>Review citizens registered for your events.</p>
+  </div>
+  <div class="filter-row">
+    <input [(ngModel)]="searchText" placeholder="Search participants..." />
+    <select [(ngModel)]="status">
+      <option value="">All statuses</option>
+      <option value="REGISTERED">Registered</option>
+      <option value="ATTENDED">Attended</option>
+      <option value="CANCELLED">Cancelled</option>
+    </select>
+  </div>
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Citizen</th>
+          <th>Email</th>
+          <th>Event</th>
+          <th>Registered</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let registration of filteredRegistrations">
+          <td>{{ registration.citizen_name }}</td>
+          <td>{{ registration.email_id }}</td>
+          <td>{{ registration.event.title }}</td>
+          <td>{{ registration.registration_date | localizedDate: 'MMM d, y' }}</td>
+          <td>
+            <span class="status-pill">{{ registration.status | titlecase }}</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<app-confirmation-dialog
+  [open]="!!eventToCancel"
+  title="Cancel this event?"
+  message="The event will be shown as cancelled to registered citizens. Their registration records will be preserved."
+  confirmLabel="Cancel event"
+  (confirmed)="cancelEvent()"
+  (cancelled)="eventToCancel = undefined"
+/>
+

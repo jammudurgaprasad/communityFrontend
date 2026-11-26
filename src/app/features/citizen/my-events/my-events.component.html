@@ -1,0 +1,108 @@
+<section class="my-events-page">
+  <div class="page-intro">
+    <p class="eyebrow">YOUR ACTIVITY</p>
+    <h2>My Events</h2>
+    <p>Keep track of the events you have joined and the impact you are making.</p>
+  </div>
+  <p class="error-message" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+  <div class="tabs" role="tablist">
+    <button
+      *ngFor="let tab of tabs"
+      type="button"
+      [class.active]="activeTab === tab.value"
+      (click)="activeTab = tab.value"
+    >
+      {{ tab.label }}
+    </button>
+  </div>
+  <div class="loading-state" *ngIf="isLoading">Loading your events...</div>
+  <div class="event-list" *ngIf="!isLoading && activeTab === 'REGISTERED' && visibleRegisteredEvents.length">
+    <article class="registered-card" *ngFor="let registration of visibleRegisteredEvents">
+      <img
+        [src]="registration.event.image_url || '/assets/images/services/community.svg'"
+        [alt]="registration.event.title"
+      />
+      <div class="registered-body">
+        <div class="date">
+          {{ registration.event.date | localizedDate: 'MMM d, y' }} · {{ registration.event.start_time }}
+        </div>
+        <h3>{{ registration.event.title }}</h3>
+        <p>{{ registration.event.location }}</p>
+        <span>{{ registration.event.organization.organization_name }}</span>
+      </div>
+      <div class="registered-actions">
+        <b
+          [class.completed]="registration.status === 'COMPLETED'"
+          [class.cancelled]="registration.status === 'CANCELLED'"
+        >
+          {{ registration.status | titlecase }}
+        </b>
+        <button type="button" (click)="openEvent(registration.event.id)">View Details</button>
+        <button
+          type="button"
+          *ngIf="registration.status === 'REGISTERED' && registration.event.event_status !== 'CANCELLED'"
+          [disabled]="cancellingEventId === registration.event.id"
+          (click)="cancelRegistration(registration.event.id)"
+        >
+          {{ cancellingEventId === registration.event.id ? 'Cancelling...' : 'Cancel Registration' }}
+        </button>
+      </div>
+    </article>
+  </div>
+  <div
+    class="event-list"
+    *ngIf="!isLoading && activeTab === 'VOLUNTEERED' && visibleVolunteeredEvents.length"
+  >
+    <article class="registered-card" *ngFor="let volunteering of visibleVolunteeredEvents">
+      <img
+        [src]="volunteering.event.image_url || '/assets/images/services/community.svg'"
+        [alt]="volunteering.event.title"
+      />
+      <div class="registered-body">
+        <div class="date">
+          {{ volunteering.event.date | localizedDate: 'MMM d, y' }} · {{ volunteering.event.start_time }}
+        </div>
+        <h3>{{ volunteering.event.title }}</h3>
+        <p>{{ volunteering.event.location }}</p>
+        <span>{{ volunteering.event.organization.organization_name }}</span>
+      </div>
+      <div class="registered-actions">
+        <b>{{ volunteering.status | titlecase }}</b>
+        <button type="button" (click)="openEvent(volunteering.event.id)">View Details</button>
+      </div>
+    </article>
+  </div>
+
+  <div class="event-list" *ngIf="!isLoading && activeTab === 'COMPLETED' && visibleCompletedEvents.length">
+    <article class="registered-card" *ngFor="let item of visibleCompletedEvents">
+      <img
+        [src]="item.event.image_url || '/assets/images/services/community.svg'"
+        [alt]="item.event.title"
+      />
+      <div class="registered-body">
+        <div class="date">
+          {{ item.event.date | localizedDate: 'MMM d, y' }} · {{ item.event.start_time }}
+        </div>
+        <h3>{{ item.event.title }}</h3>
+        <p>{{ item.event.location }}</p>
+        <span>{{ item.event.organization?.organization_name }}</span>
+      </div>
+      <div class="registered-actions">
+        <button type="button" (click)="openEvent(item.event.id)">View Details</button>
+      </div>
+    </article>
+  </div>
+
+  <div
+    class="empty-state"
+    *ngIf="!isLoading && ((activeTab === 'REGISTERED' && !visibleRegisteredEvents.length) || (activeTab === 'VOLUNTEERED' && !visibleVolunteeredEvents.length) || (activeTab === 'COMPLETED' && !visibleCompletedEvents.length))"
+  >
+    <span>
+      <app-icon name="circle"></app-icon>
+    </span>
+    <h3>No {{ activeTab === 'REGISTERED' ? 'registered' : activeTab === 'VOLUNTEERED' ? 'volunteered' : 'completed' }} events</h3>
+    <p>Events you join will appear here.</p>
+    <button type="button" (click)="exploreEvents()">Explore Events</button>
+  </div>
+</section>
+

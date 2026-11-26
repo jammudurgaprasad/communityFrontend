@@ -1,0 +1,97 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #F3F7FA;
+}
+
+.organization-details-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+.back-link {
+  color: #113D84;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.loading-state,.error-state,.organization-detail-card {
+  margin-top: 20px;
+  border: 1px solid #E2E8F0;
+  border-radius: 13px;
+  background: #fff;
+  padding: 24px;
+}
+
+.organization-heading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.organization-heading img {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: #F3F7FA;
+}
+
+.eyebrow {
+  margin: 0 0 7px;
+  color: #2EBF32;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.3px;
+}
+
+.organization-heading h1 {
+  margin: 0 0 5px;
+  color: #172B45;
+  font-size: 26px;
+}
+
+.organization-heading span,.description,dt {
+  color: #64748B;
+  font-size: 12px;
+}
+
+.description {
+  line-height: 1.6;
+  margin: 22px 0;
+}
+
+.organization-detail-card dl {
+  border-top: 1px solid #EDF1F5;
+}
+
+.organization-detail-card dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid #EDF1F5;
+}
+
+.organization-detail-card dd {
+  margin: 0;
+  color: #172B45;
+  font-size: 12px;
+}
+
+.organization-detail-card a {
+  color: #113D84;
+}
+
+@media(max-width:600px) {
+  .organization-detail-card dl div {
+    display: block;
+  }
+
+  .organization-detail-card dd {
+    margin-top: 5px;
+  }
+
+}

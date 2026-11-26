@@ -1,0 +1,26 @@
+<div class="lang-switcher-wrap" [class.open]="isOpen">
+  <button
+    type="button"
+    class="lang-switcher-btn"
+    (click)="toggle($event)"
+    aria-label="Select language"
+    [attr.aria-expanded]="isOpen"
+  >
+    <app-icon name="globe" class="globe-icon"></app-icon>
+    <span class="lang-label">{{ currentLanguageLabel }}</span>
+    <app-icon name="chevron-down" class="chevron-icon" [class.rotated]="isOpen"></app-icon>
+  </button>
+
+  <div class="lang-dropdown-menu" *ngIf="isOpen" (click)="$event.stopPropagation()">
+    <button
+      type="button"
+      *ngFor="let option of languageOptions"
+      class="lang-option-btn"
+      [class.active]="option.code === currentLanguageCode"
+      (click)="selectLanguage(option.code)"
+    >
+      <span class="lang-name">{{ option.label }}</span>
+      <span class="active-check" *ngIf="option.code === currentLanguageCode">✓</span>
+    </button>
+  </div>
+</div>

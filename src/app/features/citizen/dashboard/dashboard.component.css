@@ -1,0 +1,163 @@
+:host {
+  display: block;
+}
+
+.dashboard-home {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  border-radius: 15px;
+  background: #113D84;
+  padding: 25px 29px;
+  color: #fff;
+  overflow: hidden;
+}
+
+.welcome .eyebrow {
+  color: #A8E3AA;
+}
+
+.welcome h2 {
+  margin: 0 0 7px;
+  font-size: 26px;
+  letter-spacing: -.5px;
+}
+
+.welcome p:last-child {
+  margin: 0;
+  color: #DCE6F2;
+  font-size: 13px;
+}
+
+.eyebrow {
+  margin: 0 0 7px;
+  color: #2EBF32;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.3px;
+}
+
+.welcome-mark {
+  margin-right: 20px;
+  color: #A8E3AA;
+  font-size: 60px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 14px;
+}
+
+.dashboard-section,.quick-actions {
+  margin-top: 32px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.section-heading h3 {
+  margin: 0;
+  color: #172B45;
+  font-size: 20px;
+}
+
+.section-heading a {
+  color: #113D84;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.event-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 15px;
+}
+
+.event-grid.compact .event-card {
+  min-height: 0;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 13px;
+}
+
+.quick-grid a {
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  background: #fff;
+  padding: 17px;
+  text-decoration: none;
+  transition: transform .18s ease,box-shadow .18s ease;
+}
+
+.quick-grid a:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(17,61,132,.08);
+}
+
+.quick-grid strong,.quick-grid span {
+  display: block;
+}
+
+.quick-grid strong {
+  color: #172B45;
+  font-size: 13px;
+}
+
+.quick-grid span {
+  margin-top: 7px;
+  color: #64748B;
+  font-size: 11px;
+}
+
+@media(max-width:1050px) {
+  .stats-grid {
+    grid-template-columns: repeat(2,1fr);
+  }
+
+  .quick-grid {
+    grid-template-columns: repeat(2,1fr);
+  }
+
+  .event-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+}
+
+@media(max-width:620px) {
+  .welcome {
+    padding: 21px;
+  }
+
+  .welcome h2 {
+    font-size: 22px;
+  }
+
+  .welcome-mark {
+    display: none;
+  }
+
+  .stats-grid,.quick-grid,.event-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-section,.quick-actions {
+    margin-top: 26px;
+  }
+
+}

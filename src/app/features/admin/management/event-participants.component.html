@@ -1,0 +1,69 @@
+<section class="participants-page">
+  <div class="page-intro">
+    <div>
+      <p class="eyebrow">EVENT MANAGEMENT</p>
+      <h2>Participants &amp; Volunteers</h2>
+      <p *ngIf="event">People associated with {{ event.title }}.</p>
+      <p *ngIf="unavailable">This event is unavailable for the current portal.</p>
+    </div>
+    <a class="back-link" routerLink="../..">Back to events</a>
+  </div>
+
+  <div class="event-summary" *ngIf="event">
+    <strong>{{ event.title }}</strong>
+    <span>{{ event.date | localizedDate: 'MMM d, y' }} · {{ event.location }}</span>
+  </div>
+
+  <div class="table-card" *ngIf="event">
+    <h3>Participants</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Citizen</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Registered</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let registration of registrations">
+          <td>{{ registration.citizen_name }}</td>
+          <td>{{ registration.email_id }}</td>
+          <td>{{ registration.phone_number || '€”' }}</td>
+          <td>{{ registration.registration_date | localizedDate: 'MMM d, y' }}</td>
+          <td><span class="status-pill">{{ registration.status | titlecase }}</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="empty-state" *ngIf="!registrations.length">
+      <p>No registrations are available for this event.</p>
+    </div>
+  </div>
+
+  <div class="table-card" *ngIf="event">
+    <h3>Volunteers</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Applied</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let volunteer of volunteers">
+          <td>{{ volunteer.user_name || 'Volunteer' }}</td>
+          <td>{{ volunteer.user_email || '€”' }}</td>
+          <td>{{ volunteer.application_date | localizedDate: 'MMM d, y' }}</td>
+          <td><span class="status-pill">{{ (volunteer.status || 'PENDING') | titlecase }}</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="empty-state" *ngIf="!volunteers.length">
+      <p>No volunteer registrations are available for this event.</p>
+    </div>
+  </div>
+</section>
+

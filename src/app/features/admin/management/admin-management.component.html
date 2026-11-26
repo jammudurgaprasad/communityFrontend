@@ -1,0 +1,339 @@
+<section class="management-page">
+  <div class="page-intro">
+    <div>
+      <p class="eyebrow">ADMINISTRATION</p>
+      <h2>{{ title }}</h2>
+      <p>{{ subtitle }}</p>
+    </div>
+    <span class="result-count">{{ currentCount }} records</span>
+  </div>
+
+  <p class="error-message" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+  <p class="loading-message" *ngIf="isLoading">Loading records...</p>
+
+  <section class="filter-card">
+    <label class="search">
+      <span>Search</span>
+      <input
+        [(ngModel)]="searchText"
+        (ngModelChange)="resetPage()"
+        type="search"
+        placeholder="Search by name or email..."
+      />
+    </label>
+    <label *ngIf="kind === 'users'">
+      <span>Role</span>
+      <select [(ngModel)]="role">
+        <option value="">All roles</option>
+        <option value="CITIZEN">Citizen</option>
+        <option value="ADMIN">Admin</option>
+        <option value="ORGANIZATION">Organization</option>
+        <option value="USER_ORGANIZER">User organizer</option>
+      </select>
+    </label>
+    <label *ngIf="kind === 'users'">
+      <span>Account status</span>
+      <select [(ngModel)]="status">
+        <option value="">All statuses</option>
+        <option value="ACTIVE">Active</option>
+        <option value="SUSPENDED">Suspended</option>
+      </select>
+    </label>
+    <label *ngIf="kind === 'organizations'">
+      <span>Verification</span>
+      <select [(ngModel)]="status">
+        <option value="">All statuses</option>
+        <option value="VERIFIED">Verified</option>
+        <option value="PENDING">Pending</option>
+        <option value="UNVERIFIED">Unverified</option>
+      </select>
+    </label>
+    <label *ngIf="kind === 'events' || kind === 'services'">
+      <span>Category</span>
+      <select [(ngModel)]="category">
+        <option value="">All categories</option>
+        <option *ngFor="let item of categories" [value]="item">{{ item }}</option>
+      </select>
+    </label>
+    <label *ngIf="kind === 'reports'">
+      <span>Status</span>
+      <select [(ngModel)]="status">
+        <option value="">All statuses</option>
+        <option value="OPEN">Open</option>
+        <option value="IN_REVIEW">In review</option>
+        <option value="RESOLVED">Resolved</option>
+      </select>
+    </label>
+  </section>
+
+  <div class="table-card" *ngIf="kind === 'users'">
+    <table>
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Role</th>
+          <th>Created</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of pagedUsers">
+          <td>
+            <strong>{{ user.first_name }} {{ user.last_name }}</strong>
+            <small>{{ user.id }}</small>
+          </td>
+          <td>{{ user.email_id }}</td>
+          <td>{{ user.phone_number || '€”' }}</td>
+          <td>{{ user.role | titlecase }}</td>
+          <td>{{ user.created_at | localizedDate: 'MMM d, y' }}</td>
+          <td>
+            <span class="status-pill" [class.warn]="user.account_status !== 'ACTIVE'">{{ user.account_status | titlecase }}</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="pagination" *ngIf="totalPages > 1"><button type="button" (click)="changePage(page - 1)" [disabled]="page===1">Prev</button><span>Page {{ page }} of {{ totalPages }}</span><button type="button" (click)="changePage(page + 1)" [disabled]="page===totalPages">Next</button></div>
+  </div>
+
+  <div class="table-card" *ngIf="kind === 'organizations'">
+    <table>
+      <thead>
+        <tr>
+          <th>Organization</th>
+          <th>Registration</th>
+          <th>Contact</th>
+          <th>Address</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let organization of pagedOrganizations">
+          <td>
+            <strong>{{ organization.organization_name }}</strong>
+            <small>{{ organization.organization_type }}</small>
+          </td>
+          <td>{{ organization.registration_number }}</td>
+          <td>
+            {{ organization.email_id }}
+            <small>{{ organization.phone_no }}</small>
+          </td>
+          <td>{{ organization.organization_address }}</td>
+          <td>
+            <span
+              class="status-pill"
+              [class.warn]="organization.verification_status === 'PENDING'"
+            >
+              {{ organizationStatus(organization.verification_status) }}
+            </span>
+          </td>
+          <td>{{ organization.created_at | localizedDate: 'MMM d, y' }}</td>
+          <td>
+            <button type="button" class="link-button" (click)="viewOrganization(organization.id)">View</button>
+            <button
+              *ngIf="organization.verification_status === 'PENDING'"
+              type="button"
+              class="link-button"
+              (click)="reviewOrganization(organization.id)"
+            >
+              Review Verification
+            </button>
+            <button type="button" class="link-button" (click)="deleteOrganization(organization)">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="pagination" *ngIf="totalPages > 1"><button type="button" (click)="changePage(page - 1)" [disabled]="page===1">Prev</button><span>Page {{ page }} of {{ totalPages }}</span><button type="button" (click)="changePage(page + 1)" [disabled]="page===totalPages">Next</button></div>
+  </div>
+
+  <div class="table-card" *ngIf="kind === 'events'">
+    <div class="tabs">
+      <button type="button" [class.active]="eventTab==='pending'" (click)="eventTab='pending'; resetPage()">Pending ({{ pendingEvents.length }})</button>
+      <button type="button" [class.active]="eventTab==='active'" (click)="eventTab='active'; resetPage()">Active ({{ activeEvents.length }})</button>
+      <button type="button" [class.active]="eventTab==='completed'" (click)="eventTab='completed'; resetPage()">Completed ({{ completedEvents.length }})</button>
+      <button type="button" [class.active]="eventTab==='cancelled'" (click)="eventTab='cancelled'; resetPage()">Cancelled ({{ cancelledEvents.length }})</button>
+      <button type="button" [class.active]="eventTab==='rejected'" (click)="eventTab='rejected'; resetPage()">Rejected ({{ rejectedEvents.length }})</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Event</th>
+          <th>Organizer</th>
+          <th>Category</th>
+          <th>Date</th>
+          <th>Location</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let event of pagedEvents">
+          <td><strong>{{ event.title }}</strong><small>{{ event.id }}</small></td>
+          <td>{{ event.organization.organization_name }}</td>
+          <td>{{ event.category }}</td>
+          <td>{{ event.date | localizedDate: 'MMM d, y' }}</td>
+          <td>{{ event.location }}</td>
+          <td><span class="status-pill">{{ displayEventStatus(event) }}</span></td>
+          <td>
+            <button *ngIf="eventTab === 'pending'" type="button" class="link-button" (click)="askConfirmEvent(event)">Approve</button>
+            <button *ngIf="eventTab === 'pending'" type="button" class="link-button danger" (click)="askRejectEvent(event)">Reject</button>
+            <button type="button" class="link-button" (click)="viewEvent(event)">View Event</button>
+            <button type="button" class="link-button" (click)="viewEventParticipants(event)">Participants &amp; Volunteers</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button type="button" (click)="changePage(page - 1)" [disabled]="page === 1">Prev</button>
+      <span>Page {{ page }} of {{ totalPages }}</span>
+      <button type="button" (click)="changePage(page + 1)" [disabled]="page === totalPages">Next</button>
+    </div>
+  </div>
+
+  <div class="table-card" *ngIf="kind === 'services'">
+    <table>
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>Organization</th>
+          <th>Category</th>
+          <th>Location</th>
+          <th>Verification</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let service of pagedServices">
+          <td>
+            <strong>{{ service.service_name }}</strong>
+            <small>{{ service.id }}</small>
+          </td>
+          <td>{{ service.organization.organization_name }}</td>
+          <td>{{ service.category }}</td>
+          <td>{{ service.location }}</td>
+          <td>
+            <span class="status-pill">Listed</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-card" *ngIf="kind === 'reports'">
+    <div class="tabs">
+      <button type="button" [class.active]="reportTab === 'active'" (click)="reportTab = 'active'; resetPage()">Active Reports ({{ activeReports.length }})</button>
+      <button type="button" [class.active]="reportTab === 'solved'" (click)="reportTab = 'solved'; resetPage()">Solved Reports ({{ solvedReports.length }})</button>
+      <button type="button" [class.active]="reportTab === 'rejected'" (click)="reportTab = 'rejected'; resetPage()">Rejected Reports ({{ rejectedReports.length }})</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Report</th>
+          <th>Submitted by</th>
+          <th>Category</th>
+          <th>Created</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let report of pagedReports">
+          <td>
+            <strong>{{ report.subject }}</strong>
+            <small>{{ report.description }}</small>
+            <small *ngIf="report.resolution"><strong>Resolution:</strong> {{ report.resolution }}</small>
+          </td>
+          <td>{{ report.submitted_by }}</td>
+          <td>{{ report.category }}</td>
+          <td>{{ report.created_at | localizedDate: 'MMM d, y' }}</td>
+          <td><span class="status-pill" [class.warn]="report.status !== 'SOLVED'" [class.danger]="report.status === 'CANCELLED'">{{ displayReportStatus(report.status) }}</span></td>
+          <td>
+            <button type="button" class="link-button" (click)="openReport(report)">View</button>
+            <button type="button" class="link-button" *ngIf="report.status !== 'SOLVED' && report.status !== 'CANCELLED'" [disabled]="isSubmitting" (click)="openSolveDialog(report)">Solve</button>
+            <button type="button" class="link-button danger" *ngIf="report.status !== 'SOLVED' && report.status !== 'CANCELLED'" [disabled]="isSubmitting" (click)="cancelReport(report)">Reject</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="pagination" *ngIf="totalPages > 1"><button type="button" (click)="changePage(page - 1)" [disabled]="page===1">Prev</button><span>Page {{ page }} of {{ totalPages }}</span><button type="button" (click)="changePage(page + 1)" [disabled]="page===totalPages">Next</button></div>
+  </div>
+
+  <div class="empty-state" *ngIf="!isLoading && !currentCount">
+    <h3>No records found</h3>
+    <p>Try changing your search or filters.</p>
+  </div>
+
+  <div class="report-drawer" *ngIf="selectedReport">
+    <div class="drawer-card">
+      <button type="button" class="close" (click)="selectedReport = undefined"><app-icon name="times"></app-icon></button>
+      <p class="eyebrow">REPORT {{ selectedReport.id }}</p>
+      <h3>{{ selectedReport.subject }}</h3>
+      <p>{{ selectedReport.description }}</p>
+      <dl>
+        <div><dt>Submitted by</dt><dd>{{ selectedReport.submitted_by }}</dd></div>
+        <div><dt>Status</dt><dd>{{ displayReportStatus(selectedReport.status) }}</dd></div>
+        <div *ngIf="selectedReport.event_title"><dt>Reported event</dt><dd>{{ selectedReport.event_title }}</dd></div>
+        <div *ngIf="selectedReport.resolution"><dt>Resolution</dt><dd>{{ selectedReport.resolution }}</dd></div>
+      </dl>
+      <div class="report-document" *ngIf="selectedReport.image_url">
+        <strong>Attached document</strong>
+        <a [href]="selectedReport.image_url" target="_blank" rel="noopener noreferrer">
+          <img [src]="selectedReport.image_url" alt="Report attachment" />
+        </a>
+      </div>
+      <div class="drawer-actions" *ngIf="selectedReport.status !== 'SOLVED' && selectedReport.status !== 'CANCELLED'">
+        <button type="button" [disabled]="isSubmitting" (click)="openSolveDialog(selectedReport)">Solve</button>
+        <button type="button" class="danger" [disabled]="isSubmitting" (click)="cancelReport(selectedReport)">Reject Report</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="report-drawer" *ngIf="solveDialogOpen">
+    <div class="drawer-card">
+      <button type="button" class="close" (click)="solveDialogOpen = false"><app-icon name="times"></app-icon></button>
+      <p class="eyebrow">SOLVE REPORT</p>
+      <h3>{{ solveTarget?.subject }}</h3>
+      <p>Provide a resolution description. This will be visible to the reporting user.</p>
+      <label>
+        <span>Resolution description</span>
+        <textarea rows="5" [(ngModel)]="solveResolution" placeholder="Describe how the issue was resolved"></textarea>
+      </label>
+      <div class="drawer-actions">
+        <button type="button" [disabled]="isSubmitting || !solveResolution.trim()" (click)="submitSolve()">{{ isSubmitting ? 'Saving...' : 'Submit Resolution' }}</button>
+        <button type="button" class="danger" (click)="solveDialogOpen = false">Close</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<app-confirmation-dialog
+  [open]="!!selectedEvent"
+  title="Confirm this event?"
+  message="This marks the event as approved and keeps it visible to the community."
+  confirmLabel="Confirm Event"
+  (confirmed)="confirmEvent()"
+  (cancelled)="selectedEvent = undefined"
+/>
+
+<app-confirmation-dialog
+  [open]="!!eventToReject"
+  title="Reject this event?"
+  [message]="'This will reject ' + (eventToReject?.title || 'this event') + '. The organizer will be able to see it was rejected.'"
+  confirmLabel="Reject Event"
+  (confirmed)="confirmRejectEvent()"
+  (cancelled)="eventToReject = undefined"
+/>
+
+
+
+<app-confirmation-dialog
+  [open]="!!organizationToDelete"
+  title="Delete this organization?"
+  [message]="'Deleting ' + (organizationToDelete?.organization_name || 'this organization') + ' will cancel its upcoming events and notify registered users. This action cannot be undone.'"
+  confirmLabel="Delete Organization"
+  (confirmed)="confirmDeleteOrganization()"
+  (cancelled)="organizationToDelete = undefined"
+/>
+

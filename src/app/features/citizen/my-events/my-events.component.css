@@ -1,0 +1,245 @@
+:host {
+  display: block;
+}
+
+.my-events-page {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.page-intro {
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: #22C55E;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.page-intro h2 {
+  margin: 0 0 6px;
+  color: #0F2F64;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.page-intro > p:last-child {
+  margin: 0;
+  color: #64748B;
+  font-size: 13.5px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.tabs button {
+  height: 42px;
+  border: 0;
+  border-bottom: 2.5px solid transparent;
+  background: transparent;
+  color: #64748B;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tabs button:hover {
+  color: #0F2F64;
+}
+
+.tabs button.active {
+  border-bottom-color: #0F2F64;
+  color: #0F2F64;
+}
+
+.event-list {
+  display: grid;
+  gap: 14px;
+}
+
+.registered-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.registered-card:hover {
+  border-color: #CBD5E1;
+  box-shadow: 0 6px 18px rgba(15, 47, 100, 0.08);
+}
+
+.registered-card > img {
+  width: 130px;
+  height: 95px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #EDF4FB;
+  flex: none;
+}
+
+.registered-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.date {
+  color: #0F2F64;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.registered-body h3 {
+  margin: 5px 0 4px;
+  color: #0F2F64;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.registered-body p {
+  margin: 0;
+  color: #64748B;
+  font-size: 12.5px;
+}
+
+.registered-body span {
+  display: block;
+  margin-top: 6px;
+  color: #94A3B8;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.registered-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex: none;
+}
+
+.registered-actions b {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: #ECFDF5;
+  color: #166534;
+  border: 1px solid #A7F3D0;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.registered-actions b.completed {
+  background: #EDF4FB;
+  color: #0F2F64;
+  border-color: #BFD7F2;
+}
+
+.registered-actions b.cancelled {
+  background: #FEF2F2;
+  color: #DC2626;
+  border-color: #FECACA;
+}
+
+.registered-actions button,
+.empty-state button {
+  height: 36px;
+  border: 0;
+  border-radius: 7px;
+  background: #0F2F64;
+  color: #ffffff;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.registered-actions button:hover,
+.empty-state button:hover {
+  background: #092044;
+}
+
+.registered-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.loading-state,
+.empty-state {
+  min-height: 240px;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #64748B;
+  padding: 30px;
+}
+
+.empty-state span {
+  font-size: 32px;
+  color: #0F2F64;
+}
+
+.empty-state h3 {
+  margin: 10px 0 4px;
+  color: #0F2F64;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.empty-state p {
+  margin: 0 0 16px;
+  font-size: 13px;
+}
+
+@media (max-width: 680px) {
+  .registered-card {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .registered-card > img {
+    width: 100px;
+    height: 75px;
+  }
+
+  .registered-body {
+    width: calc(100% - 118px);
+    flex: none;
+  }
+
+  .registered-actions {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid #F1F5F9;
+  }
+}

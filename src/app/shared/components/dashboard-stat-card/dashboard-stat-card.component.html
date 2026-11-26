@@ -1,0 +1,10 @@
+<article class="stat-card" [class.green]="accent === 'green'">
+  <span class="stat-icon">
+    <app-icon [name]="icon"></app-icon>
+  </span>
+  <div>
+    <strong>{{ value }}</strong>
+    <span>{{ label }}</span>
+    <small>{{ detail }}</small>
+  </div>
+</article>

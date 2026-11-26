@@ -1,0 +1,22 @@
+﻿.reports-page { padding: 24px; display: grid; gap: 20px; }
+.page-header h2 { margin: 4px 0; font-size: 2rem; color: #1e293b; }
+.eyebrow { margin: 0; color: #16a34a; font-weight: 700; font-size: 12px; letter-spacing: .08em; }
+.tabs { display: flex; gap: 10px; flex-wrap: wrap; }
+.tabs button { border: 1px solid #cbd5e1; background: #fff; padding: 10px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+.tabs button.active { background: #0f766e; color: #fff; border-color: #0f766e; }
+.report-list { display: grid; gap: 16px; }
+.report-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; display: grid; gap: 10px; }
+.report-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.report-head h3 { margin: 0; color: #0f172a; }
+.meta { margin: 0; color: #64748b; font-size: 14px; }
+.description { margin: 0; color: #334155; white-space: pre-wrap; }
+.pill { padding: 6px 10px; border-radius: 999px; background: #fff7ed; color: #c2410c; font-size: 12px; font-weight: 700; }
+.pill.solved { background: #ecfdf5; color: #166534; }
+.pill.cancelled, .pill.rejected { background: #fef2f2; color: #991b1b; }
+.report-document { display: grid; gap: 8px; }
+.report-document strong { color: #0f172a; font-size: 14px; }
+.report-document img { width: 100%; max-width: 420px; max-height: 260px; object-fit: contain; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
+.resolution { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 14px; }
+.resolution p { margin: 6px 0 0; color: #166534; white-space: pre-wrap; }
+.empty, .status { background: #fff; border: 1px dashed #cbd5e1; border-radius: 14px; padding: 24px; color: #475569; }
+.status.error { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
